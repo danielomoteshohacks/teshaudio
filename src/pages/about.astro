@@ -20,6 +20,7 @@ import { about } from '../data/about';
 import { beliefId, beliefs } from '../lib/beliefs';
 import { copy, site } from '../lib/site';
 import { personSchema } from '../lib/schema';
+const lab = site.socials.find((s) => s.label === 'Tesh Labs');
 ---
 
 <BaseLayout title="About" description={copy.about.description} jsonLd={personSchema()}>
@@ -35,6 +36,12 @@ import { personSchema } from '../lib/schema';
       <h1 id="about-title" class="intro__title enter" style="--order: 1">{site.fullName}, known as {site.name}</h1>
       <div class="intro__bio enter" style="--order: 2">
         {about.bio.map((paragraph) => <p>{paragraph}</p>)}
+        {/* The bio ends on Tesh Labs, so the link to it sits right there. */}
+        {lab && (
+          <p class="intro__lab">
+            <a class="slide-link" href={lab.url}>Visit Tesh Labs &rarr;</a>
+          </p>
+        )}
       </div>
     </div>
   </section>
@@ -129,6 +136,12 @@ import { personSchema } from '../lib/schema';
   }
 
   /* The first paragraph introduces Tesh: it carries the full ink. */
+  /* The link is UI, not prose: sans and a step down from the serif bio. */
+  .intro__bio .intro__lab {
+    font-family: var(--font-sans);
+    font-size: var(--step-0);
+  }
+
   .intro__bio p:first-child {
     color: var(--color-text);
   }

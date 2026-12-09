@@ -36,6 +36,8 @@ export const site = {
   // Only GitHub is shown for now. Add others here in the same shape.
   socials: [
     { label: 'GitHub', handle: 'danielomoteshohacks', url: 'https://github.com/danielomoteshohacks' },
+    // The lab's own site. Listed with the socials so it shows in the footer.
+    { label: 'Tesh Labs', handle: 'teshlabs', url: 'https://teshlabs.danielomotesho-work.workers.dev' },
   ] as Social[],
 } as const;
 
