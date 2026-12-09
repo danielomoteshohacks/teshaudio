@@ -1,0 +1,282 @@
+---
+/**
+ * Story: how Tesh got here, as a timeline, then his released work and the
+ * people who shaped his ears. Every word comes from src/data/story.ts; this
+ * page only lays it out.
+ *
+ * The chapters are set like About's beliefs, a page in a book rather than a
+ * card grid: one chapter per row between hairline rules, the date small in
+ * the accent, the title in the serif at display size, the text in the serif
+ * at reading size. A timeline that looked like a dashboard would undercut a
+ * personal story. Each row rises into view once; nothing else moves.
+ *
+ * Every section renders only when it has content (docs/guidelines.md: no
+ * empty states), so the credits and influences grow as Tesh confirms them.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Waveform from '../components/Waveform.astro';
+import SerifFont from '../components/SerifFont.astro';
+import WorkWithMe from '../components/WorkWithMe.astro';
+import { story } from '../data/story';
+import { personSchema } from '../lib/schema';
+
+const description = 'How Daniel Omotesho (Tesh) got into music and sound: from the choir to homemade mics to building audio software in Lagos.';
+---
+
+<BaseLayout title="Story" description={description} jsonLd={personSchema()}>
+  <Fragment slot="head"><SerifFont priority="low" /></Fragment>
+
+  <header class="head wrap">
+    <h1 class="head__title enter">{story.title}</h1>
+    <p class="head__lead enter" style="--order: 1">{story.lead}</p>
+    <div class="head__wave enter" style="--order: 2"><Waveform seed={7} draw /></div>
+  </header>
+
+  {/* role="list" keeps list semantics in Safari, which drops them when
+      list-style is none. */}
+  <ol class="chapters wrap" role="list">
+    {
+      story.chapters.map((chapter) => (
+        <li class="chapter" data-reveal>
+          <p class="chapter__when">{chapter.when}</p>
+          <h2 class="chapter__title">{chapter.title}</h2>
+          <div class="chapter__body">
+            {chapter.body.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+
+  {
+    story.credits.length > 0 && (
+      <section class="block wrap" aria-labelledby="credits-title" data-reveal>
+        <h2 id="credits-title" class="block__title">{story.creditsTitle}</h2>
+        <ul class="credits" role="list">
+          {story.credits.map((credit) => (
+            <li class="credit">
+              <p class="credit__title">
+                {credit.title} <span class="credit__artist">by {credit.artist}</span>
+              </p>
+              <p class="credit__meta label">
+                {credit.roles.join(', ')} · {credit.year}
+              </p>
+              {credit.links && credit.links.length > 0 && (
+                <p class="credit__links">
+                  {credit.links.map((link) => (
+                    <a class="slide-link" href={link.url} rel="noopener">
+                      {link.label}
+                    </a>
+                  ))}
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    story.influences.length > 0 && (
+      <section class="block wrap" aria-labelledby="influences-title" data-reveal>
+        <div class="block__head">
+          <h2 id="influences-title" class="block__title">{story.influencesTitle}</h2>
+          <p class="block__note">{story.influencesNote}</p>
+        </div>
+        <ul class="names" role="list">
+          {story.influences.map((name) => <li>{name}</li>)}
+        </ul>
+      </section>
+    )
+  }
+
+  <div class="invite wrap">
+    <WorkWithMe variant="short" />
+  </div>
+</BaseLayout>
+
+<style>
+  /* ===== Head ============================================================ */
+  .head {
+    display: grid;
+    gap: var(--space-5);
+    padding-block: clamp(var(--space-12), 7vw, var(--space-24)) clamp(var(--space-10), 5vw, var(--space-16));
+  }
+
+  .head__title {
+    font-size: var(--step-5);
+    font-weight: var(--weight-display);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-hero);
+  }
+
+  .head__lead {
+    max-width: 36rem;
+    font-size: var(--step-1);
+    line-height: var(--leading-snug);
+    color: var(--color-text-2);
+  }
+
+  .head__wave {
+    max-width: 18rem;
+  }
+
+  /* ===== Chapters: one row per chapter, like About's beliefs ============== */
+  .chapters {
+    margin-block: 0;
+    padding-inline-start: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .chapter {
+    display: grid;
+    gap: var(--space-3);
+    padding-block: var(--space-16);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  /* Small tabular figures in the accent, like the belief numbers, so the
+     dates read as the spine of the page without shouting. */
+  .chapter__when {
+    font-size: var(--step--1);
+    font-weight: var(--weight-medium);
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-accent);
+  }
+
+  .chapter__title {
+    max-width: 16em;
+    font-family: var(--font-serif);
+    font-size: var(--step-belief);
+    font-weight: 500;
+    font-optical-sizing: auto;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  .chapter__body {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 34em;
+    margin-top: var(--space-2);
+    font-family: var(--font-serif);
+    font-size: var(--step-belief-body);
+    line-height: 1.65;
+    color: var(--color-text-2);
+    text-wrap: pretty;
+  }
+
+  /* From 834px: the date and title on the left, the text on the right, its
+     first line on the title's first baseline, as on About. */
+  @media (min-width: 52.125rem) {
+    .chapter {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      grid-template-areas:
+        'when .'
+        'title body';
+      column-gap: var(--space-12);
+    }
+
+    .chapter__when {
+      grid-area: when;
+    }
+
+    .chapter__title {
+      grid-area: title;
+    }
+
+    .chapter__body {
+      grid-area: body;
+      margin-top: 0;
+    }
+  }
+
+  /* ===== Credits and influences ========================================== */
+  .block {
+    display: grid;
+    gap: var(--space-8);
+    margin-top: var(--section-gap);
+    padding-top: var(--space-8);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .block__head {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+
+  .block__title {
+    font-size: var(--step-3);
+    font-weight: var(--weight-display);
+    letter-spacing: var(--tracking-display);
+  }
+
+  .block__note {
+    max-width: 24rem;
+    color: var(--color-text-2);
+  }
+
+  @media (min-width: 64rem) {
+    .block {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    }
+  }
+
+  .credits,
+  .names {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .credit {
+    display: grid;
+    gap: var(--space-2);
+    padding-block: var(--space-5);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .credit:first-child {
+    padding-top: 0;
+  }
+
+  .credit__title {
+    font-size: var(--step-2);
+    font-weight: var(--weight-display);
+    letter-spacing: var(--tracking-display);
+  }
+
+  .credit__artist {
+    font-weight: var(--weight-regular, 400);
+    color: var(--color-text-2);
+  }
+
+  .credit__meta {
+    color: var(--color-text-3);
+  }
+
+  .credit__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5);
+  }
+
+  /* Names as a quiet, wrapping run of text rather than tags or cards: they
+     are people, not skills. */
+  .names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-6);
+    font-size: var(--step-1);
+    color: var(--color-text);
+  }
+
+  .invite {
+    margin-top: var(--section-gap);
+  }
+</style>

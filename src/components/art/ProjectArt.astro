@@ -6,6 +6,7 @@
  */
 import SoundStageArt from './SoundStageArt.astro';
 import DecibelArt from './DecibelArt.astro';
+import MaskedArt from './MaskedArt.astro';
 
 interface Props {
   id: string;
@@ -14,6 +15,7 @@ interface Props {
 const art: Record<string, typeof SoundStageArt> = {
   soundstage: SoundStageArt,
   'beyond-the-decibel': DecibelArt,
+  masked: MaskedArt,
 };
 const Art = art[Astro.props.id];
 ---

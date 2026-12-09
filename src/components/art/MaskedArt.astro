@@ -1,0 +1,98 @@
+---
+/**
+ * Artwork: Masked. A slice of a song's spectrum on the Bark scale, the way
+ * the Masked engine sees it: one loud note (the masker), the masking
+ * threshold it casts over its neighbours, and the quieter partials around
+ * it. Partials above the threshold are drawn in the accent; the ones that
+ * fall under it, the detail nobody can hear, are drawn in amber, matching
+ * the gold of the Masking Map in the app itself.
+ *
+ * The threshold uses the same Schroeder (1979) spreading function as
+ * src/engine/masking.ts in the Masked repo, so the drawing is the model,
+ * not an illustration of it: masking spreads further up in frequency than
+ * down, which is why the curve leans to the right.
+ * Decorative: the panel or page around it carries the words.
+ */
+
+// Layout of the plot area inside the 640 x 400 artboard.
+const left = 64;
+const right = 600;
+const top = 64;
+const bottom = 332;
+const zMax = 24; // Bark bands shown, roughly 20 Hz to 15 kHz
+const dbRange = 72; // vertical span in dB
+
+const x = (z: number) => left + (z / zMax) * (right - left);
+const y = (db: number) => bottom - (db / dbRange) * (bottom - top);
+
+// Schroeder et al. (1979) spreading function, dz = maskee - masker in Bark.
+const spread = (dz: number) => {
+  const v = dz + 0.474;
+  return 15.81 + 7.5 * v - 17.5 * Math.sqrt(1 + v * v);
+};
+
+// The masker: a loud note at 8 Bark (about 920 Hz). The threshold sits a
+// fixed offset below the spread masker, as in simple perceptual models.
+const masker = { z: 8, db: 66 };
+const offset = 14;
+const threshold = (z: number) => masker.db - offset + spread(z - masker.z);
+
+const curve = Array.from({ length: 241 }, (_, i) => {
+  const z = (i / 240) * zMax;
+  const db = Math.max(threshold(z), 0);
+  return `${i ? 'L' : 'M'}${x(z).toFixed(1)} ${y(db).toFixed(1)}`;
+}).join('');
+
+// Quieter partials around the masker. Fixed values, chosen so some sit
+// clearly above the threshold and some clearly below it.
+const partials = [
+  { z: 4.5, db: 30 },
+  { z: 6.5, db: 41 },
+  { z: 9.5, db: 38 },
+  { z: 11, db: 34 },
+  { z: 12.5, db: 46 },
+  { z: 14.5, db: 22 },
+  { z: 16.5, db: 30 },
+  { z: 19, db: 20 },
+  { z: 21, db: 26 },
+].map((p) => ({ ...p, hidden: p.db < threshold(p.z) }));
+
+const stem = (z: number, db: number) => `M${x(z).toFixed(1)} ${y(0).toFixed(1)}L${x(z).toFixed(1)} ${y(db).toFixed(1)}`;
+const heard = partials.filter((p) => !p.hidden);
+const hidden = partials.filter((p) => p.hidden);
+// Label the amber group at the first hidden partial to the right of the masker.
+const hiddenLabel = hidden.find((p) => p.z > masker.z) ?? hidden[0];
+---
+
+<svg class="art" viewBox="0 0 640 400" width="640" height="400" aria-hidden="true" focusable="false">
+  <path class="s-line" d={`M${left} ${bottom}L${right} ${bottom}`}></path>
+  <path class="s-ink" d={curve} stroke-width="1.25" stroke-linecap="round"></path>
+  <path class="s-ink" d={stem(masker.z, masker.db)} stroke-width="2"></path>
+  <circle class="f-accent" cx={x(masker.z)} cy={y(masker.db)} r="4"></circle>
+  <path class="s-accent" d={heard.map((p) => stem(p.z, p.db)).join('')} stroke-width="1.5"></path>
+  <path class="s-warm" d={hidden.map((p) => stem(p.z, p.db)).join('')} stroke-width="1.5"></path>
+  {/* A few words make the drawing legible as a masking plot. */}
+  <text class="t t-small" x={x(masker.z) + 12} y={y(masker.db) + 5}>loud note</text>
+  <text class="t t-small" x={x(15.5)} y={y(threshold(15.5)) - 14}>masking threshold</text>
+  {hiddenLabel && <text class="t t-warm" x={x(hiddenLabel.z)} y={y(0) + 30} text-anchor="middle">masked</text>}
+</svg>
+
+<style>
+  .art {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Labels sized for the art at panel size; on phones the drawing is too
+     small for any label to stay legible, so the shapes alone carry it. */
+  .art text {
+    font-size: 19px;
+  }
+
+  @media (max-width: 40rem) {
+    .art text {
+      display: none;
+    }
+  }
+</style>
