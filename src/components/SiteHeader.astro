@@ -15,7 +15,26 @@ import { nav, site } from '../lib/site';
 // (/projects/soundstage/ marks "Work").
 const path = Astro.url.pathname;
 const current = (href: string) => (path === href ? 'page' : path.startsWith(href) ? 'true' : undefined);
+
+// The lab's site, read from the socials so the URL lives in one place.
+const lab = site.socials.find((s) => s.label === 'Tesh Labs');
 ---
+
+{
+  /* Phones have no room for the lab link beside the four links, so it gets a
+     slim strip of its own above the header, still in the top right corner.
+     It scrolls away; the sticky header below keeps its usual height, which
+     the reading progress bar depends on. */
+  lab && (
+    <div class="labbar">
+      <div class="labbar__inner wrap">
+        <a class="labbar__link" href={lab.url}>
+          Tesh Labs <span aria-hidden="true">&nearr;</span>
+        </a>
+      </div>
+    </div>
+  )
+}
 
 <header class="header">
   <div class="header__inner wrap">
@@ -35,6 +54,13 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
           ))
         }
       </ul>
+      {
+        lab && (
+          <a class="header__lab" href={lab.url}>
+            Tesh Labs <span aria-hidden="true">&nearr;</span>
+          </a>
+        )
+      }
       <button class="header__toggle" type="button" data-mode-toggle aria-pressed="false" aria-label="Dark mode">
         <svg class="icon-moon" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
           <path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"></path>
@@ -107,6 +133,57 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
   .header__nav a:hover,
   .header__nav a[aria-current] {
     color: var(--color-text);
+  }
+
+  /* The lab link is the one outlined item in the header, so it reads as a
+     destination of its own rather than another page of this site. The
+     `.header__nav a` rule above sets size and colour; this only adds the
+     outline. Hidden on phones, where the strip above takes its place. */
+  .header__nav .header__lab {
+    display: none;
+    gap: 0.35em;
+    min-height: 34px;
+    margin-left: var(--space-2);
+    padding-inline: var(--space-3);
+    border: 1px solid var(--color-line-strong, var(--color-line));
+    border-radius: var(--radius-pill);
+    color: var(--color-text);
+    transition: border-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+  }
+
+  .header__nav .header__lab:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .labbar {
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .labbar__inner {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .labbar__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    min-height: 36px;
+    font-size: var(--step--1);
+    font-weight: var(--weight-medium);
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  @media (min-width: 48rem) {
+    .labbar {
+      display: none;
+    }
+
+    .header__nav .header__lab {
+      display: inline-flex;
+    }
   }
 
   .header__toggle {
