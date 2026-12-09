@@ -7,6 +7,11 @@
  * never described as an engineer (see docs/guidelines.md).
  */
 
+import type { ImageMetadata } from 'astro';
+import emptyCover from '../assets/story/empty-cover.jpg';
+import portrait from '../assets/story/daniel-lagos.jpg';
+import headphones from '../assets/story/daniel-headphones.jpg';
+
 export type Chapter = { when: string; title: string; body: string[] };
 export type Credit = {
   title: string;
@@ -14,6 +19,7 @@ export type Credit = {
   // His roles on the record, exactly as credited. Only confirmed roles go here.
   roles: string[];
   year: number;
+  artwork?: { src: ImageMetadata; alt: string };
   // Streaming links render only when set, so a credit can go live first.
   links?: { label: string; url: string }[];
 };
@@ -21,6 +27,11 @@ export type Credit = {
 export const story = {
   title: 'How I got here',
   lead: 'From the choir, to homemade mics, to building audio software. This is the short version, in my own words.',
+
+  // Tesh's own photos. The first opens the page; the second sits between
+  // the early years and the turn towards sound.
+  photo: { src: portrait, alt: 'Daniel Omotesho, in a striped shirt, outside a building in Lagos' },
+  interlude: { src: headphones, alt: 'Daniel in a cap and headphones, looking up, in black and white' },
 
   chapters: [
     {
@@ -62,6 +73,13 @@ export const story = {
       ],
     },
     {
+      when: 'November 2026',
+      title: 'My first release',
+      body: [
+        '“Empty” by ARRET came out on Spotify and Apple Music. It was my first professional release: I mixed and mastered it, and worked on the production as production assistant.',
+      ],
+    },
+    {
       when: 'Now',
       title: 'Records, software and research',
       body: [
@@ -76,10 +94,12 @@ export const story = {
     {
       title: 'Empty',
       artist: 'ARRET',
-      // Confirmed. A production credit is added once its exact wording is checked.
-      roles: ['Mixing', 'Mastering'],
+      // As credited on Spotify (Mixing, Mastering, Production Assistant).
+      roles: ['Mixing', 'Mastering', 'Production assistant'],
       year: 2026,
-      // TODO: Spotify and Apple Music links from Tesh.
+      artwork: { src: emptyCover, alt: 'Cover of Empty by ARRET: a black and white portrait of the artist' },
+      // TODO: Apple Music link from Tesh.
+      links: [{ label: 'Listen on Spotify', url: 'https://open.spotify.com/track/0N9qPp3XO3TsmLqjsSDyJJ' }],
     },
   ] as Credit[],
 
