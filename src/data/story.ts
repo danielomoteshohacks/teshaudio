@@ -95,7 +95,7 @@ export const story = {
       when: 'Now',
       title: 'Why I keep building',
       body: [
-        'Today I study Electrical/Electronic Engineering at the University of Lagos. Outside class I make records and build audio software: SoundStage, Masked, and my research on hearing, Beyond the Decibel.',
+        'Today I make records and build audio software: SoundStage, Masked, and my research on hearing, Beyond the Decibel.',
         'I will not pretend it has been easy. Most of this was done without a good laptop, without much money, and largely on my own, in a place where opportunities in audio are hard to find.',
         'That is also where the vision comes from. I want to build things for sound that push what is possible and still stay affordable, so the next person who falls in love with this does not have to fight the way I did just to get started. That is the work. This site is where I show it.',
       ],
