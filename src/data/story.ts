@@ -8,8 +8,21 @@
  */
 import type { ImageMetadata } from 'astro';
 import emptyCover from '../assets/story/empty-cover.jpg';
+// Free-licence photos (Pexels), graded into the site's warm duotone so they
+// read as part of the page, not as pasted stock. Credits in ProjectArt.astro
+// style: choir (7520361), microphone (7586689), cinema (7513460).
+import choir from '../assets/photos/choir.jpg';
+import microphone from '../assets/photos/microphone.jpg';
+import cinema from '../assets/photos/cinema.jpg';
 
-export type Chapter = { when: string; title: string; body: string[] };
+export type Chapter = {
+  when: string;
+  title: string;
+  body: string[];
+  // A single photograph that sets the scene for the chapter. Used sparingly:
+  // three chapters out of seven, so the pictures punctuate the story.
+  image?: { src: ImageMetadata; alt: string; position?: string };
+};
 export type Credit = {
   title: string;
   artist: string;
@@ -29,6 +42,7 @@ export const story = {
     {
       when: 'Early years',
       title: 'The choir',
+      image: { src: choir, alt: 'A choir singing in a church as sunlight falls through the windows', position: '50% 60%' },
       body: [
         'Before I owned a single piece of equipment, I had the choir. I joined when I was very young and stayed well into my teens. I did not have the words for what I was hearing back then. I just knew I loved being inside it.',
         'I left the choir at some point. Music never left me.',
@@ -37,6 +51,7 @@ export const story = {
     {
       when: '2019',
       title: 'Thirteen, and curious',
+      image: { src: microphone, alt: 'A studio microphone behind a pop filter' },
       body: [
         'Late in 2019 something shifted. Listening to a song was no longer enough. I wanted to know what happened before it reached me: who made it, how they made it, and why it sounded the way it did.',
         'So I started recording myself. Song covers, at home, with no studio and no money for one. I built what I needed instead: homemade microphones, a pop filter, a tripod for a stand. None of it was pretty. All of it taught me something. That was also when I opened BandLab and made my first beats.',
@@ -61,6 +76,7 @@ export const story = {
     {
       when: 'The turn',
       title: 'What sound can do',
+      image: { src: cinema, alt: 'An audience watching a film in a dark cinema' },
       body: [
         'Somewhere along the way the question got bigger than music. I started noticing what sound does to us as people.',
         'Hear something dangerous right beside you and you move before you have even decided to. Hear the same thing far away and you stay alert, but you stay where you are. Nobody taught you that. Your ears did. Sound tells us where we are, what is near, what to fear and what to trust.',

@@ -42,6 +42,16 @@ const description =
         <li class="chapter" data-reveal>
           <p class="chapter__when">{chapter.when}</p>
           <div class="chapter__text">
+            {chapter.image && (
+              <Image
+                class="chapter__image"
+                src={chapter.image.src}
+                alt={chapter.image.alt}
+                widths={[480, 800, 1200, 1600]}
+                sizes="(min-width: 64rem) 42.5rem, calc(100vw - 2.5rem)"
+                style={chapter.image.position ? `object-position: ${chapter.image.position}` : undefined}
+              />
+            )}
             <h2 class="chapter__title">{chapter.title}</h2>
             {chapter.body.map((paragraph) => <p>{paragraph}</p>)}
           </div>
@@ -167,6 +177,18 @@ const description =
     color: var(--color-text-2);
   }
 
+  /* The chapter photo sits at the head of the text column, full measure,
+     like a picture opening a section of a printed feature. */
+  .chapter__image {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    margin-bottom: var(--space-4);
+    border-radius: var(--radius-md);
+  }
+
   .chapter__title {
     margin-bottom: var(--space-1);
     font-size: var(--step-4);
@@ -186,11 +208,12 @@ const description =
     .chapter {
       grid-template-columns: 12rem minmax(0, 1fr);
       column-gap: var(--space-12);
-      align-items: baseline;
+      align-items: start;
     }
 
+    /* Level with the first line of the chapter, photo or title. */
     .chapter__when {
-      padding-top: 0.9em;
+      padding-top: 0.35em;
     }
   }
 

@@ -131,6 +131,12 @@ const { title, tagline, summary, status } = project.data;
     border-bottom: 1px solid var(--color-line);
   }
 
+  /* A photograph fills the frame: no padding, clipped to the panel. */
+  .panel__art:has(.art-photo) {
+    padding: 0;
+    overflow: hidden;
+  }
+
   .panel__body {
     display: grid;
     align-content: start;
