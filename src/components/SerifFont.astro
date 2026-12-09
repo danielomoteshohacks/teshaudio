@@ -1,6 +1,6 @@
 ---
 /**
- * SerifFont: loads the upright serif (Source Serif 4, self-hosted through
+ * SerifFont: loads the upright serif (Newsreader, self-hosted through
  * Fontsource) with its metric-matched fallback (serif-fallback.css), and
  * preloads the Latin file so it is fetched alongside the CSS instead of after
  * it. Place it in the head slot of any page that sets text in --font-serif:
@@ -17,9 +17,9 @@
  * but loses the optical-size axis, which is what gives large type its finer
  * display shapes, so the optical-size build is used.
  */
-import '@fontsource-variable/source-serif-4/opsz.css';
+import '@fontsource-variable/newsreader/opsz.css';
 import '../styles/serif-fallback.css';
-import latin from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-opsz-normal.woff2?url';
+import latin from '@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2?url';
 
 interface Props {
   priority?: 'auto' | 'low';

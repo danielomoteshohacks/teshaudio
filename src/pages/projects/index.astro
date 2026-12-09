@@ -44,6 +44,9 @@ const projects = await getPublishedProjects();
   }
 
   .page-head__lead {
+    /* Leads read as the first sentence of the page, so they are set in
+       the serif, like a standfirst in print. */
+    font-family: var(--font-serif);
     font-size: var(--step-1);
     color: var(--color-text-2);
   }

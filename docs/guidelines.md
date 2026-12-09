@@ -19,7 +19,7 @@ command `npm run build`, output folder `dist`.
   (My essays may mention other people's engineers; those stay as written.)
 - Nothing unfinished on the site: no stand-in content, no "soon" labels and
   no empty states. If something has no content, it does not appear.
-- No stock photos. Visuals come from my own photos and original SVG artwork.
+- Photos: my own first. Free-licence stock is allowed only where it sets a scene (project covers, a few Story chapters), never to stand in for me, and always graded into the site's warm duotone so it matches the design.
 - Only verifiable content about what I'm actually doing.
 
 ## Writing and content

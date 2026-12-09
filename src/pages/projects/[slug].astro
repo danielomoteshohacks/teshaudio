@@ -135,6 +135,12 @@ const story = writing.find((w) => w.data.kind === 'essay');
     }
   }
 
+  /* A photograph fills the header frame edge to edge. */
+  .art:has(.art-photo) {
+    padding: 0;
+    overflow: hidden;
+  }
+
   .head {
     display: grid;
     justify-items: start;

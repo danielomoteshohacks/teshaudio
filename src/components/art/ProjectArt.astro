@@ -1,21 +1,70 @@
 ---
 /**
- * ProjectArt: the original artwork for a project, by project id. Projects
- * without artwork render nothing, so pages simply leave the space out.
- * To give a new project artwork, add a component here and map its id.
+ * ProjectArt: the cover for a project, by project id.
+ *
+ * Projects with a photograph show the photograph; the rest fall back to
+ * their original SVG artwork, and projects with neither render nothing, so
+ * pages simply leave the space out.
+ *
+ * The photographs are free-licence stock (Pexels) graded into the site's own
+ * palette: a warm duotone from the dark-mode ink to the light-mode paper,
+ * with a faint terracotta in the mid-tones (see docs/design-direction.md).
+ * Grading them all the same way is what lets them sit together and with the
+ * typography, instead of each bringing its own colours.
+ * Sources, for credit: SoundStage, headphones by Adrian Regeci (9154412);
+ * Masked, mixing console (12514229); Beyond the Decibel, ear by Diana Trivia
+ * (13520161).
  */
+import { Image } from 'astro:assets';
 import SoundStageArt from './SoundStageArt.astro';
 import DecibelArt from './DecibelArt.astro';
+import MaskedArt from './MaskedArt.astro';
+import soundstagePhoto from '../../assets/photos/soundstage.jpg';
+import maskedPhoto from '../../assets/photos/masked.jpg';
+import decibelPhoto from '../../assets/photos/beyond-the-decibel.jpg';
 
 interface Props {
   id: string;
 }
 
+const photos: Record<string, { src: ImageMetadata; alt: string; position?: string }> = {
+  soundstage: { src: soundstagePhoto, alt: 'A pair of over-ear headphones resting in low light', position: '40% 45%' },
+  masked: { src: maskedPhoto, alt: 'Rows of knobs and faders on a mixing console' },
+  'beyond-the-decibel': { src: decibelPhoto, alt: 'A close-up of a human ear in soft light', position: '45% 40%' },
+};
+
 const art: Record<string, typeof SoundStageArt> = {
   soundstage: SoundStageArt,
   'beyond-the-decibel': DecibelArt,
+  masked: MaskedArt,
 };
+
+const photo = photos[Astro.props.id];
 const Art = art[Astro.props.id];
 ---
 
-{Art && <Art />}
+{
+  photo ? (
+    <Image
+      class="art-photo"
+      src={photo.src}
+      alt={photo.alt}
+      widths={[480, 800, 1200, 1800]}
+      sizes="(min-width: 75rem) 72rem, (min-width: 48rem) 50vw, 100vw"
+      style={photo.position ? `object-position: ${photo.position}` : undefined}
+    />
+  ) : (
+    Art && <Art />
+  )
+}
+
+<style>
+  /* The photo fills its frame edge to edge; the frame (panel or project
+     header) supplies the rounded corners and clips it. */
+  .art-photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>

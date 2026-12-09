@@ -1,0 +1,314 @@
+---
+/**
+ * Story: how Tesh got here, then his released work and the people he
+ * listens to. Every word comes from src/data/story.ts; this page only lays
+ * it out.
+ *
+ * Set like a long magazine profile rather than a timeline widget: one
+ * column of serif text at a reading measure, each chapter opened by a small
+ * dateline in the accent and a serif title, chapters separated by
+ * hairlines. On desktop the dateline moves into the left margin, the way a
+ * printed feature carries its section marks, so the text column keeps one
+ * clean edge down the page. A thin bar under the header fills as you read.
+ *
+ * Every section renders only when it has content (docs/guidelines.md: no
+ * empty states), so the credits and names grow as Tesh confirms them.
+ */
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ReadingProgress from '../components/ReadingProgress.astro';
+import WorkWithMe from '../components/WorkWithMe.astro';
+import { story } from '../data/story';
+import { personSchema } from '../lib/schema';
+
+const description =
+  'How Daniel Omotesho (Tesh) came to music and sound in Lagos: the choir, homemade microphones, and building audio software.';
+---
+
+<BaseLayout title="Story" description={description} jsonLd={personSchema()}>
+  <ReadingProgress />
+
+  <header class="head wrap">
+    <p class="head__kicker label enter">Daniel Omotesho</p>
+    <h1 class="head__title enter" style="--order: 1">{story.title}</h1>
+    <p class="head__lead enter" style="--order: 2">{story.lead}</p>
+  </header>
+
+  {/* role="list" keeps list semantics in Safari, which drops them when
+      list-style is none. */}
+  <ol class="chapters wrap" role="list" data-progress>
+    {
+      story.chapters.map((chapter) => (
+        <li class="chapter" data-reveal>
+          <p class="chapter__when">{chapter.when}</p>
+          <div class="chapter__text">
+            {chapter.image && (
+              <Image
+                class="chapter__image"
+                src={chapter.image.src}
+                alt={chapter.image.alt}
+                widths={[480, 800, 1200, 1600]}
+                sizes="(min-width: 64rem) 42.5rem, calc(100vw - 2.5rem)"
+                style={chapter.image.position ? `object-position: ${chapter.image.position}` : undefined}
+              />
+            )}
+            <h2 class="chapter__title">{chapter.title}</h2>
+            {chapter.body.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+
+  {
+    story.credits.length > 0 && (
+      <section class="block wrap" aria-labelledby="credits-title" data-reveal>
+        <h2 id="credits-title" class="block__title">{story.creditsTitle}</h2>
+        <ul class="credits" role="list">
+          {story.credits.map((credit) => (
+            <li class="credit">
+              {credit.artwork && (
+                <Image class="credit__art" src={credit.artwork.src} alt={credit.artwork.alt} widths={[200, 400]} sizes="7rem" />
+              )}
+              <div class="credit__text">
+                <p class="credit__title">
+                  {credit.title} <span class="credit__artist">{credit.artist}</span>
+                </p>
+                <p class="credit__meta label">
+                  {credit.roles.join(' · ')} · {credit.year}
+                </p>
+                {credit.links && credit.links.length > 0 && (
+                  <p class="credit__links">
+                    {credit.links.map((link) => (
+                      <a href={link.url} rel="noopener">
+                        <span class="slide-link">{link.label}</span> <span aria-hidden="true">&rarr;</span>
+                      </a>
+                    ))}
+                  </p>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    story.influences.length > 0 && (
+      <section class="block wrap" aria-labelledby="influences-title" data-reveal>
+        <div class="block__head">
+          <h2 id="influences-title" class="block__title">{story.influencesTitle}</h2>
+          <p class="block__note">{story.influencesNote}</p>
+        </div>
+        <p class="names">{story.influences.join(', ')}.</p>
+      </section>
+    )
+  }
+
+  <div class="invite wrap">
+    <WorkWithMe variant="short" />
+  </div>
+</BaseLayout>
+
+<style>
+  /* ===== Opening ========================================================= */
+  .head {
+    display: grid;
+    gap: var(--space-5);
+    padding-block: clamp(var(--space-16), 9vw, var(--space-32)) clamp(var(--space-12), 6vw, var(--space-20));
+  }
+
+  .head__kicker {
+    color: var(--color-text-3);
+  }
+
+  .head__title {
+    font-size: var(--step-hero);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-hero);
+  }
+
+  /* The lead is the page's first sentence, so it is set as text, in the
+     serif at a large reading size, not as a grey subtitle. */
+  .head__lead {
+    max-width: 30ch;
+    font-family: var(--font-serif);
+    font-size: var(--step-3);
+    font-weight: 380;
+    line-height: 1.3;
+    color: var(--color-text);
+    text-wrap: pretty;
+  }
+
+  /* ===== Chapters ======================================================== */
+  .chapters {
+    margin-block: 0;
+    padding-inline-start: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .chapter {
+    display: grid;
+    gap: var(--space-4);
+    padding-block: clamp(var(--space-12), 6vw, var(--space-20));
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  /* The dateline: small Inter capitals in the accent, the one place colour
+     appears in the column, so the eye can find each chapter on a scroll. */
+  .chapter__when {
+    font-size: var(--step--1);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-accent);
+  }
+
+  .chapter__text {
+    display: grid;
+    gap: var(--space-5);
+    max-width: var(--width-text);
+    font-family: var(--font-serif);
+    font-size: var(--step-read);
+    line-height: var(--leading-read);
+    color: var(--color-text-2);
+  }
+
+  /* The chapter photo sits at the head of the text column, full measure,
+     like a picture opening a section of a printed feature. */
+  .chapter__image {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    margin-bottom: var(--space-4);
+    border-radius: var(--radius-md);
+  }
+
+  .chapter__title {
+    margin-bottom: var(--space-1);
+    font-size: var(--step-4);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-display);
+    color: var(--color-text);
+  }
+
+  /* The opening paragraph of each chapter carries full ink; the rest sits a
+     step back, which gives long text a rhythm without any decoration. */
+  .chapter__title + p {
+    color: var(--color-text);
+  }
+
+  /* Desktop: the dateline sits in the left margin, level with the title. */
+  @media (min-width: 64rem) {
+    .chapter {
+      grid-template-columns: 12rem minmax(0, 1fr);
+      column-gap: var(--space-12);
+      align-items: start;
+    }
+
+    /* Level with the first line of the chapter, photo or title. */
+    .chapter__when {
+      padding-top: 0.35em;
+    }
+  }
+
+  /* ===== Released work and names ======================================== */
+  .block {
+    display: grid;
+    gap: var(--space-8);
+    margin-top: var(--section-gap);
+  }
+
+  .block__head {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+
+  .block__title {
+    font-size: var(--step-3);
+    letter-spacing: var(--tracking-display);
+  }
+
+  .block__note {
+    max-width: 22rem;
+    color: var(--color-text-3);
+  }
+
+  @media (min-width: 64rem) {
+    .block {
+      grid-template-columns: 12rem minmax(0, 1fr);
+      column-gap: var(--space-12);
+    }
+  }
+
+  .credits {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .credit {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-6);
+  }
+
+  /* A credit without artwork keeps its text at full width. */
+  .credit:not(:has(.credit__art)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .credit__art {
+    display: block;
+    width: 7rem;
+    height: 7rem;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+  }
+
+  .credit__text {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .credit__title {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-display);
+  }
+
+  .credit__artist {
+    font-style: italic;
+    color: var(--color-text-2);
+  }
+
+  .credit__meta {
+    color: var(--color-text-3);
+  }
+
+  .credit__links a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  /* Names as one sentence in the serif: they are people, not tags. */
+  .names {
+    max-width: var(--width-text);
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: 1.5;
+    color: var(--color-text);
+  }
+
+  .invite {
+    margin-top: var(--section-gap);
+  }
+</style>

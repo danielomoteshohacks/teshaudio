@@ -53,7 +53,7 @@ export const copy = {
   projects: {
     title: 'Work',
     lead: 'What I’m building now.',
-    description: 'Projects by Daniel Omotesho (Tesh): SoundStage and Beyond the Decibel.',
+    description: 'Projects by Daniel Omotesho (Tesh): SoundStage, Masked and Beyond the Decibel.',
   },
   writing: {
     title: 'Writing',
@@ -104,6 +104,7 @@ export const workWithMe = {
 
 /** Primary navigation, in display order. */
 export const nav = [
+  { label: 'Story', href: '/story/' },
   { label: 'Work', href: '/projects/' },
   { label: 'Writing', href: '/writing/' },
   { label: 'About', href: '/about/' },
