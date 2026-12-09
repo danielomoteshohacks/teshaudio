@@ -26,7 +26,7 @@ export const site = {
 
   // The Home hero intro, in Tesh's words.
   intro:
-    'I’m a music producer and composer, building SoundStage, a spatial audio engine for any song on any phone, while studying Electrical/Electronic Engineering at the University of Lagos.',
+    'I’m a music producer and composer, and I build audio software. Right now that means SoundStage, a spatial audio engine for any song on any phone.',
 
   // Author note at the end of every article.
   authorNote: 'Daniel Omotesho is a music producer and composer from Lagos, building SoundStage.',
