@@ -23,60 +23,65 @@ export type Credit = {
 
 export const story = {
   title: 'Story',
-  lead: 'Before I had any equipment, I had the choir. Most of what came after, I had to figure out or build for myself.',
+  lead: 'Since I was thirteen I have been chasing one question: why does sound move us the way it does? Everything on this site is part of my answer.',
 
   chapters: [
     {
       when: 'Early years',
       title: 'The choir',
       body: [
-        'Music was there long before I thought of it as work. I sang in the choir from a very young age and stayed in it well into my teenage years.',
+        'Before I owned a single piece of equipment, I had the choir. I joined when I was very young and stayed well into my teens. I did not have the words for what I was hearing back then. I just knew I loved being inside it.',
+        'I left the choir at some point. Music never left me.',
       ],
     },
     {
       when: '2019',
-      title: 'Behind the song',
+      title: 'Thirteen, and curious',
       body: [
-        'Late in 2019, when I was thirteen, listening stopped being enough. I wanted to understand the process: how a song is actually made, and why it sounds the way it does.',
-        'I started recording covers at home. I had no studio, so I improvised one: homemade microphones, a pop filter, a tripod stand. My first beats were made on BandLab.',
+        'Late in 2019 something shifted. Listening to a song was no longer enough. I wanted to know what happened before it reached me: who made it, how they made it, and why it sounded the way it did.',
+        'So I started recording myself. Song covers, at home, with no studio and no money for one. I built what I needed instead: homemade microphones, a pop filter, a tripod for a stand. None of it was pretty. All of it taught me something. That was also when I opened BandLab and made my first beats.',
       ],
     },
     {
       when: '2020',
-      title: 'The year indoors',
+      title: 'The year everything stopped',
       body: [
-        'When the pandemic kept everyone at home, I spent the time producing. BandLab first, then FL Studio Mobile.',
+        'Then the world shut down. Everyone was at home, and I spent the time the only way that made sense to me: producing. Day after day, first on BandLab, then on FL Studio Mobile.',
+        'Looking back, that is the year producing stopped being something I tried and became something I did.',
       ],
     },
     {
       when: '2021',
       title: 'Learning it properly',
       body: [
-        'Around the end of 2020 I moved to the full FL Studio and began learning production seriously, and after that, mixing and mastering.',
-        'Cubase came later, for vocals. Its recording environment is more flexible when I am tracking and mixing a singer. FL Studio is still where most of the work happens. I stopped worrying about which tool is correct a long time ago.',
+        'By the end of 2020 I had moved to the full FL Studio and started learning the craft properly. Production first. Then mixing and mastering, and that opened a different door. It was no longer only about what to play. It was about how every sound sits next to every other sound, and how the whole thing lands in somebody’s ears.',
+        'Later I brought in Cubase for recording and mixing vocals, because it gives a singer more room. FL Studio is still home. I stopped arguing about tools a long time ago. Whatever gets out of the way of the music is the right one.',
       ],
     },
     {
       when: 'The turn',
-      title: 'What sound does to people',
+      title: 'What sound can do',
       body: [
-        'The longer I spent inside records, the more I noticed what sound does outside them. Your ears tell you where things are. Hear danger close by and you run. Hear the same thing far away and you stay alert, but you stay. Distance, direction and loudness change how we behave, and most of us never notice it happening.',
-        'That is what pulled me towards spatial audio, film sound and hearing health. Most days are already full of harsh noise. A film or a song should not add to it. It should be something you want to sit inside, and it should carry what the artist or the actor felt all the way to you. People rarely ask for this. They notice the moment it is done well.',
+        'Somewhere along the way the question got bigger than music. I started noticing what sound does to us as people.',
+        'Hear something dangerous right beside you and you move before you have even decided to. Hear the same thing far away and you stay alert, but you stay where you are. Nobody taught you that. Your ears did. Sound tells us where we are, what is near, what to fear and what to trust.',
+        'That is what pulled me into spatial audio and film sound. A great mix can take you somewhere you have never been and make you believe it, so what the actor or the artist feels actually reaches you. Most people never ask for that. The moment they experience it, they know.',
+        'Our days are already full of harsh noise, so I care about the other side too: hearing health. Music and film should be something you rest in, not one more thing wearing your ears down. And sometimes I let myself wonder how far this can go. People are working on helping the blind to see. Why not helping the deaf to hear? I do not have that answer. It is the kind of question I want to spend my life close to.',
       ],
     },
     {
       when: '2026',
       title: 'First release',
       body: [
-        '“Empty” by ARRET was my first professional release. I mixed and mastered it, and worked on the record as production assistant.',
+        'In November 2026, “Empty” by ARRET came out on Spotify and Apple Music. I mixed it, mastered it, and was production assistant on the record. It was my first professional release. It will not be the last.',
       ],
     },
     {
       when: 'Now',
-      title: 'What I am building',
+      title: 'Why I keep building',
       body: [
-        'I study Electrical/Electronic Engineering at the University of Lagos. Outside class I make records and build audio software: SoundStage, Masked, and my research on hearing, Beyond the Decibel.',
-        'Very little of it has come easily. Most of it was done without the right laptop, without much money, and without anyone near me doing the same kind of work. That is a large part of why I want what I build to be affordable. Whoever comes after me, with the same curiosity and fewer resources, should not have to fight for every step the way I did.',
+        'Today I study Electrical/Electronic Engineering at the University of Lagos. Outside class I make records and build audio software: SoundStage, Masked, and my research on hearing, Beyond the Decibel.',
+        'I will not pretend it has been easy. Most of this was done without a good laptop, without much money, and largely on my own, in a place where opportunities in audio are hard to find.',
+        'That is also where the vision comes from. I want to build things for sound that push what is possible and still stay affordable, so the next person who falls in love with this does not have to fight the way I did just to get started. That is the work. This site is where I show it.',
       ],
     },
   ] as Chapter[],
@@ -99,6 +104,7 @@ export const story = {
   influencesNote: 'Producers, composers and artists whose work I keep returning to.',
   // Only names Tesh has confirmed. More are added as he confirms them.
   influences: [
+    'Drake',
     'Quincy Jones',
     'Hans Zimmer',
     'Dr. Dre',
@@ -109,6 +115,9 @@ export const story = {
     'Beyoncé',
     'Jay-Z',
     'RAYE',
+    'Mike Sabath',
+    'Justin Bieber',
+    'Ariana Grande',
     'Tupac',
     'The Notorious B.I.G.',
   ],

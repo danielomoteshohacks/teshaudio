@@ -11,6 +11,7 @@ export const about = {
   bio: [
     'I’m Daniel Omotesho, and most people call me Tesh. I’m a music producer and composer, and I make records in FL Studio and Cubase.',
     'Making records pulled me into the science underneath them. I wanted to understand why a mix sounds right in one room and falls apart in a car, why some records tire your ears and others don’t, and why spatial audio still depends on which phone you bought. So I’m building tools to answer those questions.',
+    'All of it is heading somewhere. I’m building towards Tesh Labs: audio software now, and hardware one day, made to push what sound can do for people while staying affordable for the ones who are where I started.',
   ],
 
   education: 'Electrical/Electronic Engineering student, University of Lagos.',
