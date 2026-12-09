@@ -14,9 +14,9 @@
  * article that uses them.
  */
 import { render } from 'astro:content';
+import ReadingProgress from '../../components/ReadingProgress.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Portrait from '../../components/Portrait.astro';
-import SerifFont from '../../components/SerifFont.astro';
 import Sidenote from '../../components/mdx/Sidenote.astro';
 import Figure from '../../components/mdx/Figure.astro';
 import PullQuote from '../../components/mdx/PullQuote.astro';
@@ -57,10 +57,7 @@ const articleSchema = {
 
 <BaseLayout title={title} description={description} noindex={unlisted} ogType="article" jsonLd={articleSchema}>
   {remarkPluginFrontmatter.hasMath && <link slot="head" rel="stylesheet" href={katexCss} />}
-  {/* The serif is the body face; SerifFont preloads it with a metric-matched
-      fallback, so the first paragraph does not reflow when it arrives. */}
-  <Fragment slot="head"><SerifFont /></Fragment>
-
+  <ReadingProgress />
   <article class="article">
     <header class="head wrap wrap--text">
       <p class="label enter">{kindLabel[kind]}</p>
@@ -87,7 +84,7 @@ const articleSchema = {
 
     <div class:list={['layout', { 'layout--toc': showToc }]}>
       <div class="layout__text">
-        <div class="prose prose--read">
+        <div class="prose prose--read" data-progress>
           <Content components={{ Sidenote, Figure, PullQuote, ClosingLine }} />
         </div>
 
@@ -177,6 +174,9 @@ const articleSchema = {
   }
 
   .head__subtitle {
+    /* Leads read as the first sentence of the page, so they are set in
+       the serif, like a standfirst in print. */
+    font-family: var(--font-serif);
     font-size: var(--step-2);
     font-weight: var(--weight-regular);
     line-height: var(--leading-snug);

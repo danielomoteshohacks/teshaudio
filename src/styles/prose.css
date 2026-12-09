@@ -58,8 +58,11 @@
   margin-top: 0.9em;
 }
 
+/* Section heads in the display serif, like every other title on the site;
+   the dateline-style labels and figure captions stay in Inter. */
 .prose--read :is(h2, h3) {
-  font-family: var(--font-sans);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
   color: var(--color-text);
 }
 
@@ -74,7 +77,7 @@
   margin-top: 0.8em;
 }
 
-/* Sub-sections (a numbered run of points under one H2): sans, a step
+/* Sub-sections (a numbered run of points under one H2): a step
    smaller than H2, with clear space above so each point starts visibly on
    a phone. */
 .prose--read h3 {

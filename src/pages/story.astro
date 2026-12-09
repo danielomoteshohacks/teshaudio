@@ -1,71 +1,51 @@
 ---
 /**
- * Story: how Tesh got here, as a timeline, then his released work and the
- * people who shaped his ears. Every word comes from src/data/story.ts; this
- * page only lays it out.
+ * Story: how Tesh got here, then his released work and the people he
+ * listens to. Every word comes from src/data/story.ts; this page only lays
+ * it out.
  *
- * The chapters are set like About's beliefs, a page in a book rather than a
- * card grid: one chapter per row between hairline rules, the date small in
- * the accent, the title in the serif at display size, the text in the serif
- * at reading size. A timeline that looked like a dashboard would undercut a
- * personal story. Each row rises into view once; nothing else moves.
+ * Set like a long magazine profile rather than a timeline widget: one
+ * column of serif text at a reading measure, each chapter opened by a small
+ * dateline in the accent and a serif title, chapters separated by
+ * hairlines. On desktop the dateline moves into the left margin, the way a
+ * printed feature carries its section marks, so the text column keeps one
+ * clean edge down the page. A thin bar under the header fills as you read.
  *
  * Every section renders only when it has content (docs/guidelines.md: no
- * empty states), so the credits and influences grow as Tesh confirms them.
+ * empty states), so the credits and names grow as Tesh confirms them.
  */
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Waveform from '../components/Waveform.astro';
-import SerifFont from '../components/SerifFont.astro';
+import ReadingProgress from '../components/ReadingProgress.astro';
 import WorkWithMe from '../components/WorkWithMe.astro';
 import { story } from '../data/story';
 import { personSchema } from '../lib/schema';
 
-const description = 'How Daniel Omotesho (Tesh) got into music and sound: from the choir to homemade mics to building audio software in Lagos.';
+const description =
+  'How Daniel Omotesho (Tesh) came to music and sound in Lagos: the choir, homemade microphones, and building audio software.';
 ---
 
 <BaseLayout title="Story" description={description} jsonLd={personSchema()}>
-  <Fragment slot="head"><SerifFont priority="low" /></Fragment>
+  <ReadingProgress />
 
   <header class="head wrap">
-    <div class="head__text">
-      <h1 class="head__title enter">{story.title}</h1>
-      <p class="head__lead enter" style="--order: 1">{story.lead}</p>
-      <div class="head__wave enter" style="--order: 2"><Waveform seed={7} draw /></div>
-    </div>
-    <div class="head__photo enter" style="--order: 2">
-      <Image
-        src={story.photo.src}
-        alt={story.photo.alt}
-        widths={[480, 720, 1080]}
-        sizes="(min-width: 64rem) 26rem, min(calc(100vw - 2.5rem), 30rem)"
-        loading="eager"
-        fetchpriority="high"
-      />
-    </div>
+    <p class="head__kicker label enter">Daniel Omotesho</p>
+    <h1 class="head__title enter" style="--order: 1">{story.title}</h1>
+    <p class="head__lead enter" style="--order: 2">{story.lead}</p>
   </header>
 
   {/* role="list" keeps list semantics in Safari, which drops them when
       list-style is none. */}
-  <ol class="chapters wrap" role="list">
+  <ol class="chapters wrap" role="list" data-progress>
     {
-      story.chapters.map((chapter, i) => (
-        <>
-          <li class="chapter" data-reveal>
-            <p class="chapter__when">{chapter.when}</p>
+      story.chapters.map((chapter) => (
+        <li class="chapter" data-reveal>
+          <p class="chapter__when">{chapter.when}</p>
+          <div class="chapter__text">
             <h2 class="chapter__title">{chapter.title}</h2>
-            <div class="chapter__body">
-              {chapter.body.map((paragraph) => <p>{paragraph}</p>)}
-            </div>
-          </li>
-          {/* The interlude photo marks the move from making music to asking
-              why it sounds the way it does: just before "The turn". */}
-          {i === 3 && (
-            <li class="interlude" data-reveal>
-              <Image src={story.interlude.src} alt={story.interlude.alt} widths={[640, 1080, 1449]} sizes="(min-width: 75rem) 72rem, 100vw" />
-            </li>
-          )}
-        </>
+            {chapter.body.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+        </li>
       ))
     }
   </ol>
@@ -78,24 +58,24 @@ const description = 'How Daniel Omotesho (Tesh) got into music and sound: from t
           {story.credits.map((credit) => (
             <li class="credit">
               {credit.artwork && (
-                <Image class="credit__art" src={credit.artwork.src} alt={credit.artwork.alt} widths={[160, 320]} sizes="6rem" />
+                <Image class="credit__art" src={credit.artwork.src} alt={credit.artwork.alt} widths={[200, 400]} sizes="7rem" />
               )}
               <div class="credit__text">
-              <p class="credit__title">
-                {credit.title} <span class="credit__artist">by {credit.artist}</span>
-              </p>
-              <p class="credit__meta label">
-                {credit.roles.join(', ')} · {credit.year}
-              </p>
-              {credit.links && credit.links.length > 0 && (
-                <p class="credit__links">
-                  {credit.links.map((link) => (
-                    <a class="slide-link" href={link.url} rel="noopener">
-                      {link.label}
-                    </a>
-                  ))}
+                <p class="credit__title">
+                  {credit.title} <span class="credit__artist">{credit.artist}</span>
                 </p>
-              )}
+                <p class="credit__meta label">
+                  {credit.roles.join(' · ')} · {credit.year}
+                </p>
+                {credit.links && credit.links.length > 0 && (
+                  <p class="credit__links">
+                    {credit.links.map((link) => (
+                      <a href={link.url} rel="noopener">
+                        <span class="slide-link">{link.label}</span> <span aria-hidden="true">&rarr;</span>
+                      </a>
+                    ))}
+                  </p>
+                )}
               </div>
             </li>
           ))}
@@ -111,9 +91,7 @@ const description = 'How Daniel Omotesho (Tesh) got into music and sound: from t
           <h2 id="influences-title" class="block__title">{story.influencesTitle}</h2>
           <p class="block__note">{story.influencesNote}</p>
         </div>
-        <ul class="names" role="list">
-          {story.influences.map((name) => <li>{name}</li>)}
-        </ul>
+        <p class="names">{story.influences.join(', ')}.</p>
       </section>
     )
   }
@@ -124,60 +102,36 @@ const description = 'How Daniel Omotesho (Tesh) got into music and sound: from t
 </BaseLayout>
 
 <style>
-  /* ===== Head ============================================================ */
+  /* ===== Opening ========================================================= */
   .head {
     display: grid;
-    gap: var(--space-10);
-    padding-block: clamp(var(--space-12), 7vw, var(--space-24)) clamp(var(--space-10), 5vw, var(--space-16));
-  }
-
-  .head__text {
-    display: grid;
     gap: var(--space-5);
-    align-content: center;
+    padding-block: clamp(var(--space-16), 9vw, var(--space-32)) clamp(var(--space-12), 6vw, var(--space-20));
   }
 
-  .head__photo {
-    max-width: 30rem;
-  }
-
-  .head__photo img {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-    object-position: 50% 30%;
-    border-radius: var(--radius-xl);
-  }
-
-  /* Desktop: the words on the left, the photo on the right, like Home. */
-  @media (min-width: 64rem) {
-    .head {
-      grid-template-columns: minmax(0, 1fr) 26rem;
-      align-items: center;
-    }
+  .head__kicker {
+    color: var(--color-text-3);
   }
 
   .head__title {
-    font-size: var(--step-5);
-    font-weight: var(--weight-display);
+    font-size: var(--step-hero);
     line-height: var(--leading-display);
     letter-spacing: var(--tracking-hero);
   }
 
+  /* The lead is the page's first sentence, so it is set as text, in the
+     serif at a large reading size, not as a grey subtitle. */
   .head__lead {
-    max-width: 36rem;
-    font-size: var(--step-1);
-    line-height: var(--leading-snug);
-    color: var(--color-text-2);
+    max-width: 30ch;
+    font-family: var(--font-serif);
+    font-size: var(--step-3);
+    font-weight: 380;
+    line-height: 1.3;
+    color: var(--color-text);
+    text-wrap: pretty;
   }
 
-  .head__wave {
-    max-width: 18rem;
-  }
-
-  /* ===== Chapters: one row per chapter, like About's beliefs ============== */
+  /* ===== Chapters ======================================================== */
   .chapters {
     margin-block: 0;
     padding-inline-start: 0;
@@ -187,93 +141,64 @@ const description = 'How Daniel Omotesho (Tesh) got into music and sound: from t
 
   .chapter {
     display: grid;
-    gap: var(--space-3);
-    padding-block: var(--space-16);
+    gap: var(--space-4);
+    padding-block: clamp(var(--space-12), 6vw, var(--space-20));
     border-bottom: 1px solid var(--color-line);
   }
 
-  /* Small tabular figures in the accent, like the belief numbers, so the
-     dates read as the spine of the page without shouting. */
+  /* The dateline: small Inter capitals in the accent, the one place colour
+     appears in the column, so the eye can find each chapter on a scroll. */
   .chapter__when {
     font-size: var(--step--1);
     font-weight: var(--weight-medium);
-    letter-spacing: 0.04em;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
     font-variant-numeric: tabular-nums;
     color: var(--color-accent);
   }
 
-  .chapter__title {
-    max-width: 16em;
-    font-family: var(--font-serif);
-    font-size: var(--step-belief);
-    font-weight: 500;
-    font-optical-sizing: auto;
-    line-height: 1.08;
-    letter-spacing: -0.015em;
-    text-wrap: balance;
-  }
-
-  .chapter__body {
+  .chapter__text {
     display: grid;
-    gap: var(--space-4);
-    max-width: 34em;
-    margin-top: var(--space-2);
+    gap: var(--space-5);
+    max-width: var(--width-text);
     font-family: var(--font-serif);
-    font-size: var(--step-belief-body);
-    line-height: 1.65;
+    font-size: var(--step-read);
+    line-height: var(--leading-read);
     color: var(--color-text-2);
-    text-wrap: pretty;
   }
 
-  /* From 834px: the date and title on the left, the text on the right, its
-     first line on the title's first baseline, as on About. */
-  @media (min-width: 52.125rem) {
+  .chapter__title {
+    margin-bottom: var(--space-1);
+    font-size: var(--step-4);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-display);
+    color: var(--color-text);
+  }
+
+  /* The opening paragraph of each chapter carries full ink; the rest sits a
+     step back, which gives long text a rhythm without any decoration. */
+  .chapter__title + p {
+    color: var(--color-text);
+  }
+
+  /* Desktop: the dateline sits in the left margin, level with the title. */
+  @media (min-width: 64rem) {
     .chapter {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-      grid-template-areas:
-        'when .'
-        'title body';
+      grid-template-columns: 12rem minmax(0, 1fr);
       column-gap: var(--space-12);
+      align-items: baseline;
     }
 
     .chapter__when {
-      grid-area: when;
-    }
-
-    .chapter__title {
-      grid-area: title;
-    }
-
-    .chapter__body {
-      grid-area: body;
-      margin-top: 0;
+      padding-top: 0.9em;
     }
   }
 
-  /* The interlude: one wide black and white photo, most of it ceiling.
-     The empty space is the point, so it is cropped wide and never squeezed. */
-  .interlude {
-    padding-block: var(--space-16);
-    border-bottom: 1px solid var(--color-line);
-  }
-
-  .interlude img {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-    object-position: 0% 100%;
-    border-radius: var(--radius-xl);
-  }
-
-  /* ===== Credits and influences ========================================== */
+  /* ===== Released work and names ======================================== */
   .block {
     display: grid;
     gap: var(--space-8);
     margin-top: var(--section-gap);
-    padding-top: var(--space-8);
-    border-top: 1px solid var(--color-line);
   }
 
   .block__head {
@@ -284,23 +209,22 @@ const description = 'How Daniel Omotesho (Tesh) got into music and sound: from t
 
   .block__title {
     font-size: var(--step-3);
-    font-weight: var(--weight-display);
     letter-spacing: var(--tracking-display);
   }
 
   .block__note {
-    max-width: 24rem;
-    color: var(--color-text-2);
+    max-width: 22rem;
+    color: var(--color-text-3);
   }
 
   @media (min-width: 64rem) {
     .block {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      grid-template-columns: 12rem minmax(0, 1fr);
+      column-gap: var(--space-12);
     }
   }
 
-  .credits,
-  .names {
+  .credits {
     margin: 0;
     padding: 0;
     list-style: none;
@@ -310,13 +234,7 @@ const description = 'How Daniel Omotesho (Tesh) got into music and sound: from t
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
-    gap: var(--space-5);
-    padding-block: var(--space-5);
-    border-bottom: 1px solid var(--color-line);
-  }
-
-  .credit:first-child {
-    padding-top: 0;
+    gap: var(--space-6);
   }
 
   /* A credit without artwork keeps its text at full width. */
@@ -326,9 +244,9 @@ const description = 'How Daniel Omotesho (Tesh) got into music and sound: from t
 
   .credit__art {
     display: block;
-    width: 6rem;
-    height: 6rem;
-    border-radius: var(--radius-md, 0.5rem);
+    width: 7rem;
+    height: 7rem;
+    border-radius: var(--radius-sm);
     object-fit: cover;
   }
 
@@ -338,13 +256,14 @@ const description = 'How Daniel Omotesho (Tesh) got into music and sound: from t
   }
 
   .credit__title {
-    font-size: var(--step-2);
-    font-weight: var(--weight-display);
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: var(--leading-tight);
     letter-spacing: var(--tracking-display);
   }
 
   .credit__artist {
-    font-weight: var(--weight-regular, 400);
+    font-style: italic;
     color: var(--color-text-2);
   }
 
@@ -352,19 +271,17 @@ const description = 'How Daniel Omotesho (Tesh) got into music and sound: from t
     color: var(--color-text-3);
   }
 
-  .credit__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-5);
+  .credit__links a {
+    color: var(--color-text);
+    text-decoration: none;
   }
 
-  /* Names as a quiet, wrapping run of text rather than tags or cards: they
-     are people, not skills. */
+  /* Names as one sentence in the serif: they are people, not tags. */
   .names {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3) var(--space-6);
-    font-size: var(--step-1);
+    max-width: var(--width-text);
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: 1.5;
     color: var(--color-text);
   }
 

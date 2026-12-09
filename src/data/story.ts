@@ -2,15 +2,12 @@
  * Everything on the Story page, as structured data in one file.
  *
  * Every line comes from Tesh's own account of his journey (December 2026),
- * tightened for reading but kept in his voice. Nothing here is invented:
- * a chapter, credit or name is only added once Tesh has said it. Tesh is
- * never described as an engineer (see docs/guidelines.md).
+ * edited for reading but kept to what he said: no invented moments, no
+ * borrowed feelings. A chapter, credit or name is only added once Tesh has
+ * said it. Tesh is never described as an engineer (docs/guidelines.md).
  */
-
 import type { ImageMetadata } from 'astro';
 import emptyCover from '../assets/story/empty-cover.jpg';
-import portrait from '../assets/story/daniel-lagos.jpg';
-import headphones from '../assets/story/daniel-headphones.jpg';
 
 export type Chapter = { when: string; title: string; body: string[] };
 export type Credit = {
@@ -25,66 +22,61 @@ export type Credit = {
 };
 
 export const story = {
-  title: 'How I got here',
-  lead: 'From the choir, to homemade mics, to building audio software. This is the short version, in my own words.',
-
-  // Tesh's own photos. The first opens the page; the second sits between
-  // the early years and the turn towards sound.
-  photo: { src: portrait, alt: 'Daniel Omotesho, in a striped shirt, outside a building in Lagos' },
-  interlude: { src: headphones, alt: 'Daniel in a cap and headphones, looking up, in black and white' },
+  title: 'Story',
+  lead: 'Before I had any equipment, I had the choir. Most of what came after, I had to figure out or build for myself.',
 
   chapters: [
     {
-      when: 'Childhood',
-      title: 'Always in the choir',
+      when: 'Early years',
+      title: 'The choir',
       body: [
-        'I’ve loved music for as long as I can remember. I sang in the choir from when I was very young, right into my teenage years.',
+        'Music was there long before I thought of it as work. I sang in the choir from a very young age and stayed in it well into my teenage years.',
       ],
     },
     {
-      when: 'Late 2019',
-      title: 'Wanting to know how it’s made',
+      when: '2019',
+      title: 'Behind the song',
       body: [
-        'Around late 2019, when I was 13, listening stopped being enough. I wanted to know how a song is actually made, what happens behind the scenes, and why it sounds the way it does.',
-        'I started recording covers of myself at home. I improvised my own studio gear to do it: homemade mics, a pop filter, a tripod stand. I made my first beats on BandLab.',
+        'Late in 2019, when I was thirteen, listening stopped being enough. I wanted to understand the process: how a song is actually made, and why it sounds the way it does.',
+        'I started recording covers at home. I had no studio, so I improvised one: homemade microphones, a pop filter, a tripod stand. My first beats were made on BandLab.',
       ],
     },
     {
       when: '2020',
-      title: 'Lockdown, and production',
+      title: 'The year indoors',
       body: [
-        'When the pandemic kept everyone at home, I went deep into production. I moved from BandLab to FL Studio Mobile and made music every day I could.',
+        'When the pandemic kept everyone at home, I spent the time producing. BandLab first, then FL Studio Mobile.',
       ],
     },
     {
-      when: '2020 to 2021',
-      title: 'FL Studio, then Cubase',
+      when: '2021',
+      title: 'Learning it properly',
       body: [
-        'Between late 2020 and 2021 I moved to the full desktop FL Studio and started learning production properly, then mixing and mastering.',
-        'Later I added Cubase for recording and mixing vocals, because its recording environment is more flexible. FL Studio is still where most of my work happens.',
+        'Around the end of 2020 I moved to the full FL Studio and began learning production seriously, and after that, mixing and mastering.',
+        'Cubase came later, for vocals. Its recording environment is more flexible when I am tracking and mixing a singer. FL Studio is still where most of the work happens. I stopped worrying about which tool is correct a long time ago.',
       ],
     },
     {
       when: 'The turn',
-      title: 'Why sound became the work',
+      title: 'What sound does to people',
       body: [
-        'The more I learned, the more I saw how much sound shapes us. Your ears tell you where things are. If you hear danger close by, you run. If you hear it far away, you stay alert but you don’t panic. A few cues in a sound change how we behave.',
-        'That pulled me towards spatial audio, film sound and hearing health. We hear so much harsh noise every day. A film or a song shouldn’t be one more harsh experience. It should be something you enjoy, that carries the emotion to you properly.',
+        'The longer I spent inside records, the more I noticed what sound does outside them. Your ears tell you where things are. Hear danger close by and you run. Hear the same thing far away and you stay alert, but you stay. Distance, direction and loudness change how we behave, and most of us never notice it happening.',
+        'That is what pulled me towards spatial audio, film sound and hearing health. Most days are already full of harsh noise. A film or a song should not add to it. It should be something you want to sit inside, and it should carry what the artist or the actor felt all the way to you. People rarely ask for this. They notice the moment it is done well.',
       ],
     },
     {
-      when: 'November 2026',
-      title: 'My first release',
+      when: '2026',
+      title: 'First release',
       body: [
-        '“Empty” by ARRET came out on Spotify and Apple Music. It was my first professional release: I mixed and mastered it, and worked on the production as production assistant.',
+        '“Empty” by ARRET was my first professional release. I mixed and mastered it, and worked on the record as production assistant.',
       ],
     },
     {
       when: 'Now',
-      title: 'Records, software and research',
+      title: 'What I am building',
       body: [
-        'Today I study Electrical/Electronic Engineering at the University of Lagos, make records, and build audio software: SoundStage, Masked, and my research on hearing, Beyond the Decibel.',
-        'The hardest part has been resources. Making records, building software and doing research as a student, without much money or a good laptop, is slow. It’s also why I want what I build to be affordable, so the next person who loves this doesn’t have to struggle the way I did.',
+        'I study Electrical/Electronic Engineering at the University of Lagos. Outside class I make records and build audio software: SoundStage, Masked, and my research on hearing, Beyond the Decibel.',
+        'Very little of it has come easily. Most of it was done without the right laptop, without much money, and without anyone near me doing the same kind of work. That is a large part of why I want what I build to be affordable. Whoever comes after me, with the same curiosity and fewer resources, should not have to fight for every step the way I did.',
       ],
     },
   ] as Chapter[],
@@ -103,8 +95,8 @@ export const story = {
     },
   ] as Credit[],
 
-  influencesTitle: 'People who shaped my ears',
-  influencesNote: 'Producers, composers and artists I keep going back to. There are many more.',
+  influencesTitle: 'Who I listen to',
+  influencesNote: 'Producers, composers and artists whose work I keep returning to.',
   // Only names Tesh has confirmed. More are added as he confirms them.
   influences: [
     'Quincy Jones',

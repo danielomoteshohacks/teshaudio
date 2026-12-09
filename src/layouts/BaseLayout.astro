@@ -18,6 +18,7 @@ import '../styles/global.css';
 // the CSS instead of discovering it afterwards, so headlines render sooner.
 import interLatin from '@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2?url';
 import { ClientRouter } from 'astro:transitions';
+import SerifFont from '../components/SerifFont.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { site } from '../lib/site';
@@ -65,8 +66,8 @@ const ogImage = new URL(`/og/${ogKey}.png`, Astro.site);
     {noindex && <meta name="robots" content="noindex" />}
     {/* Both schemes are supported; the inline script below picks one. */}
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0a0c12" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f2ece2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#12100e" media="(prefers-color-scheme: dark)" />
     {/* Sets data-mode on <html> before first paint, so there is never a flash
         of the wrong theme. Order: the visitor's saved choice, else their OS
         setting. It also sets data-motion="on" when motion is allowed, which
@@ -149,6 +150,8 @@ const ogImage = new URL(`/og/${ogKey}.png`, Astro.site);
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="application/rss+xml" title={`${site.name}: Writing`} href="/rss.xml" />
     <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
+    {/* Every page title is set in the serif now, so it loads everywhere. */}
+    <SerifFont />
 
     {/* Open Graph and Twitter cards: what WhatsApp, LinkedIn and X show when a
         link is shared. The image is generated at build time per page. */}

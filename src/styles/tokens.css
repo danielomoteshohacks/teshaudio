@@ -4,11 +4,11 @@
  * Every visual value (colour, type, space, radius, motion) lives here as a
  * custom property; components reference names, never raw values.
  *
- * Direction: docs/design-direction.md. Rich but restrained: deep blue-black
- * surfaces layered in small tonal steps with hairline borders, very large
- * tight-tracked type, one cobalt accent and amber used sparingly. A few
- * soft lights in the background that drift only with scroll. No grain, no
- * looping animation, no heavy shadows.
+ * Direction: docs/design-direction.md. Editorial: warm paper and warm
+ * ink, a serif (Newsreader) for every title and for reading, Inter only for
+ * interface text and small labels. One terracotta accent, ochre used
+ * sparingly. Surfaces step in small warm tones with hairline rules; no
+ * blue anywhere. No grain, no looping animation, no heavy shadows.
  *
  * Mode: data-mode on <html> ("light" or "dark"), set before first paint by
  * BaseLayout from the visitor's choice or their OS setting.
@@ -22,7 +22,11 @@
    * for article text and for the beliefs.
    */
   --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-serif: 'Source Serif 4 Variable', 'Source Serif 4 Fallback', serif;
+  --font-serif: 'Newsreader Variable', 'Newsreader Fallback', Georgia, serif;
+  /* Titles use the serif too. Newsreader's optical-size axis cuts finer,
+     higher-contrast letters at display sizes, which is what makes large
+     headlines read as print rather than as an app. */
+  --font-display: var(--font-serif);
 
   /* Fluid scale from a 360px phone to a 1440px desktop. The display steps
    * grow much faster than body text: confident on desktop, still fitting on
@@ -51,8 +55,9 @@
   --step-5: clamp(2.75rem, 1.833rem + 4.074vw, 5.5rem);
   --step-hero: clamp(2.75rem, 0.6rem + 9.6vw, 7.75rem);
 
-  /* Article body: 18px on phones, 20px on desktop. */
-  --step-read: clamp(1.125rem, 1.083rem + 0.185vw, 1.25rem);
+  /* Newsreader has a smaller x-height than Source Serif, so reading text
+     is set a little larger to keep the same apparent size: 19px to 21px. */
+  --step-read: clamp(1.1875rem, 1.146rem + 0.185vw, 1.3125rem);
 
   /* The beliefs on About, in the serif. Phones: a 29px headline over 18px
      text. From 834px, where the rows go two-column, 34 to 40px; from
@@ -71,9 +76,9 @@
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
-  --weight-display: 650;
+  --weight-display: 420;
 
-  --leading-display: 0.96;
+  --leading-display: 1.02;
   --leading-tight: 1.1;
   --leading-snug: 1.35;
   --leading-body: 1.6;
@@ -81,9 +86,9 @@
 
   /* Large type needs negative tracking to look precise; small labels need a
      little positive tracking to stay legible. */
-  --tracking-hero: -0.05em;
-  --tracking-display: -0.035em;
-  --tracking-tight: -0.02em;
+  --tracking-hero: -0.03em;
+  --tracking-display: -0.02em;
+  --tracking-tight: -0.012em;
   --tracking-label: 0.08em;
   /* Small uppercase labels ("What I believe about sound"). */
   --tracking-caps: 0.16em;
@@ -144,8 +149,10 @@
    * Colours that do not change with the mode: the two accents' raw hues,
    * used for artwork strokes and the hero key light only.
    */
-  --cobalt-500: #3d5afe;
-  --amber-400: #ffa45c;
+  /* The names are kept so every reference still resolves; the hues are now
+     the editorial pair: terracotta and ochre. */
+  --cobalt-500: #b8573a;
+  --amber-400: #c9963f;
 }
 
 /* ----- Light mode (default before the script runs) -------------------------
@@ -158,19 +165,19 @@
 :root {
   color-scheme: light;
 
-  --color-bg: #faf9f6;
-  --color-bg-deep: #f6f4ef;    /* the page's static tonal shift, further down */
-  --color-bg-2: #f3f1ec;       /* one step deeper: bands, panels */
-  --color-bg-3: #ebe8e1;       /* two steps: hover, artwork wells */
-  --color-text: #111113;
-  --color-text-2: #4d4e55;     /* secondary text */
-  --color-text-3: #626369;     /* captions, meta */
-  --color-line: #e2e0da;       /* hairlines */
-  --color-line-strong: #c9c6be;
-  --color-accent: #2f4fe0;
-  --color-accent-contrast: #faf9f6;
-  --color-warm: #9a4208;
-  --color-focus: #2f4fe0;
+  --color-bg: #f2ece2;         /* paper */
+  --color-bg-deep: #eee7dc;    /* the page's static tonal shift, further down */
+  --color-bg-2: #ebe4d8;       /* one step deeper: bands, panels */
+  --color-bg-3: #e2d9cb;       /* two steps: hover, artwork wells */
+  --color-text: #1b1713;       /* warm ink */
+  --color-text-2: #50473d;     /* secondary text */
+  --color-text-3: #645a4e;     /* captions, meta */
+  --color-line: #ddd3c4;       /* hairlines */
+  --color-line-strong: #c2b6a3;
+  --color-accent: #9c3f22;     /* terracotta */
+  --color-accent-contrast: #f2ece2;
+  --color-warm: #7c5410;       /* ochre */
+  --color-focus: #9c3f22;
   /* The static key light behind the hero portrait. */
   --key-light: color-mix(in srgb, var(--cobalt-500) 16%, transparent);
   /* The portrait's frame edge: a visible hairline, so the photo's pale wall
@@ -181,10 +188,10 @@
   --light-amber: color-mix(in srgb, var(--amber-400) 11%, transparent);
 
   /* Artwork (SVG) colours. */
-  --art-ink: #2a2b31;
-  --art-line: #b9b6ad;
-  --art-accent: #2f4fe0;
-  --art-warm: #c25a12;
+  --art-ink: #2b251f;
+  --art-line: #bfb3a0;
+  --art-accent: #9c3f22;
+  --art-warm: #a8731c;
 }
 
 /* ----- Dark mode -----------------------------------------------------------
@@ -198,28 +205,28 @@
 :root[data-mode='dark'] {
   color-scheme: dark;
 
-  --color-bg: #0a0c12;
-  --color-bg-deep: #0d1018;
-  --color-bg-2: #11141c;       /* surface: panels, bands */
-  --color-bg-3: #171b26;       /* raised: hover */
-  --color-text: #eceef3;
-  --color-text-2: #9aa1b2;
-  --color-text-3: #8b92a3;
-  --color-line: rgb(255 255 255 / 0.08);
-  --color-line-strong: rgb(255 255 255 / 0.14);
-  --color-accent: #5b8cff;
-  --color-accent-contrast: #0a0c12;
-  --color-warm: #f2b45a;
-  --color-focus: #5b8cff;
-  --key-light: color-mix(in srgb, #5b8cff 30%, transparent);
-  --portrait-edge: rgb(255 255 255 / 0.1);
-  --light-cobalt: color-mix(in srgb, #5b8cff 13%, transparent);
-  --light-amber: color-mix(in srgb, #f2b45a 6%, transparent);
+  --color-bg: #12100e;
+  --color-bg-deep: #0f0d0b;
+  --color-bg-2: #1a1714;       /* surface: panels, bands */
+  --color-bg-3: #221e1a;       /* raised: hover */
+  --color-text: #ece5d9;       /* warm ivory */
+  --color-text-2: #b2a796;
+  --color-text-3: #9b907f;
+  --color-line: rgb(236 229 217 / 0.09);
+  --color-line-strong: rgb(236 229 217 / 0.16);
+  --color-accent: #df8f6b;     /* terracotta, lifted for dark paper */
+  --color-accent-contrast: #12100e;
+  --color-warm: #d9b16e;       /* ochre */
+  --color-focus: #df8f6b;
+  --key-light: color-mix(in srgb, #df8f6b 18%, transparent);
+  --portrait-edge: rgb(236 229 217 / 0.1);
+  --light-cobalt: color-mix(in srgb, #df8f6b 7%, transparent);
+  --light-amber: color-mix(in srgb, #d9b16e 5%, transparent);
 
-  --art-ink: #e4e7ee;
-  --art-line: #343a4a;
-  --art-accent: #5b8cff;
-  --art-warm: #f2b45a;
+  --art-ink: #e6ddcf;
+  --art-line: #3d362e;
+  --art-accent: #df8f6b;
+  --art-warm: #d9b16e;
 }
 
 /* The belief type steps up with the viewport: display type on desktop, and

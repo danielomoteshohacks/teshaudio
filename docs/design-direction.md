@@ -1,5 +1,16 @@
 # Design direction
 
+**December 2026: editorial.** The site now reads like a well-made
+magazine, not an app. Warm paper (`#f2ece2`) and warm ink (`#1b1713`) in
+light mode; a warm near-black (`#12100e`) with ivory text (`#ece5d9`) in
+dark mode. No blue anywhere. One terracotta accent (`#9c3f22` light,
+`#df8f6b` dark) for links, datelines and the reading bar, and ochre as the
+rare second colour. Every title, lead and reading text is set in
+Newsreader (variable, optical size); Inter is kept for interface text,
+navigation and small labels. Long pages carry a thin reading bar under the
+header. Where the notes below mention cobalt, Inter display headlines or
+Source Serif, this paragraph overrides them.
+
 **Rich but restrained.** Premium means every element earns its place:
 confident typography, real imagery (the portrait and original artwork), a
 strong layout that changes from section to section, deliberate contrast and

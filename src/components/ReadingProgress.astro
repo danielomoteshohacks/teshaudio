@@ -1,0 +1,93 @@
+---
+/**
+ * ReadingProgress: a hairline along the bottom edge of the header that fills
+ * as you read. It measures the element marked data-progress (the article
+ * text, not the whole page), so it reaches the end when the last paragraph
+ * does, not when the footer does.
+ *
+ * Why JavaScript and not a scroll-driven CSS animation: those are not yet in
+ * every browser this site supports (Safari and Firefox), and a bar that only
+ * works for some readers is worse than none. The script is small, reads
+ * layout once per frame at most, and only writes a transform, so it never
+ * causes layout work while scrolling.
+ *
+ * The bar is decorative (aria-hidden): screen readers already announce
+ * position in the document their own way.
+ */
+---
+
+<div class="progress" aria-hidden="true"><span class="progress__fill" data-progress-fill></span></div>
+
+<script>
+  // ClientRouter swaps pages without a reload, so set up on every page load
+  // and tear down before the next swap (docs/guidelines.md).
+  let teardown: (() => void) | undefined;
+
+  function setup() {
+    teardown?.();
+    const fill = document.querySelector<HTMLElement>('[data-progress-fill]');
+    const target = document.querySelector<HTMLElement>('[data-progress]');
+    if (!fill || !target) return;
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const rect = target.getBoundingClientRect();
+      // 0 when the text's top reaches the top of the screen, 1 when its
+      // bottom reaches the bottom of the screen.
+      const total = rect.height - window.innerHeight;
+      const progress = total > 0 ? Math.min(Math.max(-rect.top / total, 0), 1) : 1;
+      fill.style.transform = `scaleX(${progress})`;
+    };
+    // At most one measurement per frame, however fast the scroll events come.
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    update();
+
+    teardown = () => {
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      if (frame) cancelAnimationFrame(frame);
+      teardown = undefined;
+    };
+  }
+
+  document.addEventListener('astro:page-load', setup);
+  document.addEventListener('astro:before-swap', () => teardown?.());
+</script>
+
+<style>
+  /* Pinned to the bottom edge of the sticky header, so it reads as part of
+     the page's frame rather than a widget on top of it. */
+  .progress {
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    right: 0;
+    z-index: 20;
+    height: 2px;
+    pointer-events: none;
+  }
+
+  .progress__fill {
+    display: block;
+    height: 100%;
+    background-color: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    /* A short ease smooths the steps between frames without lagging behind
+       the scroll. */
+    transition: transform 120ms linear;
+    will-change: transform;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .progress__fill {
+      transition: none;
+    }
+  }
+</style>

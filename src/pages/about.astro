@@ -14,7 +14,6 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Portrait from '../components/Portrait.astro';
 import Waveform from '../components/Waveform.astro';
-import SerifFont from '../components/SerifFont.astro';
 import DecibelArt from '../components/art/DecibelArt.astro';
 import WorkWithMe from '../components/WorkWithMe.astro';
 import { about } from '../data/about';
@@ -24,7 +23,6 @@ import { personSchema } from '../lib/schema';
 ---
 
 <BaseLayout title="About" description={copy.about.description} jsonLd={personSchema()}>
-  <Fragment slot="head"><SerifFont priority="low" /></Fragment>
 
   <section class="intro wrap" aria-labelledby="about-title">
     <div class="intro__portrait enter">
@@ -119,6 +117,9 @@ import { personSchema } from '../lib/schema';
   }
 
   .intro__bio {
+    /* Leads read as the first sentence of the page, so they are set in
+       the serif, like a standfirst in print. */
+    font-family: var(--font-serif);
     display: grid;
     gap: var(--space-5);
     max-width: 36rem;

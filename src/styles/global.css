@@ -66,7 +66,11 @@ h1,
 h2,
 h3,
 h4 {
-  font-weight: var(--weight-semibold);
+  /* Every title is set in the serif at its optical size: the editorial
+     voice of the site. Interface text and labels stay in Inter. */
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-weight: var(--weight-display);
   line-height: var(--leading-tight);
   letter-spacing: var(--tracking-tight);
   /* Balanced wrapping avoids a lone word on the last line of a headline. */
