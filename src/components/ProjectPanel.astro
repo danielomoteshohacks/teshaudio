@@ -36,7 +36,7 @@ const { project, headingLevel: Heading = 'h3', belief, story } = Astro.props;
 const { title, tagline, summary, status } = project.data;
 ---
 
-<article class="panel">
+<article class="panel" data-card>
   <div class="panel__art">
     <ProjectArt id={project.id} />
   </div>
@@ -80,7 +80,8 @@ const { title, tagline, summary, status } = project.data;
     transition:
       background-color var(--duration-base) var(--ease-out),
       border-color var(--duration-base) var(--ease-out),
-      transform var(--duration-base) var(--ease-out);
+      translate var(--duration-base) var(--ease-out),
+      scale var(--duration-fast) var(--ease-out);
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -88,7 +89,7 @@ const { title, tagline, summary, status } = project.data;
     .panel:hover {
       border-color: var(--color-line-strong);
       background-color: var(--color-bg-3);
-      transform: translateY(-2px);
+      translate: 0 -3px;
     }
 
     .panel:hover .panel__more .slide-link {
@@ -99,7 +100,7 @@ const { title, tagline, summary, status } = project.data;
   .panel:active {
     border-color: var(--color-line-strong);
     background-color: var(--color-bg-3);
-    transform: scale(0.99);
+    scale: 0.99;
   }
 
   /* The title link covers the whole panel. */

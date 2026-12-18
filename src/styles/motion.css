@@ -1,0 +1,203 @@
+/*
+ * Motion and cards: the layer that makes every page feel like a stack of
+ * cards sliding up under your thumb, with type and pictures arriving as you
+ * reach them instead of sitting there pre-drawn.
+ *
+ * Three mechanisms, cheapest first:
+ *
+ * 1. Scroll-linked cards ([data-card]). Where the browser supports CSS
+ *    scroll-driven animations (Chrome and Edge, so Chrome on Android), a card
+ *    rises and grows to full size as it scrolls into view, and recedes a
+ *    little as it leaves at the top. The animation is tied to the scroll
+ *    position, not to a clock, so it follows the finger exactly and runs on
+ *    the compositor: no JavaScript per frame. Elsewhere cards simply show.
+ *
+ * 2. Reveals (motion.ts adds data-auto to headings, paragraphs, list items
+ *    and figures below the fold, then .is-in when each arrives). Items that
+ *    arrive together are staggered (--d), so a list fills in one line after
+ *    another. Headings rise word by word from behind a mask, and pictures
+ *    open from a slightly cropped, slightly zoomed frame.
+ *
+ * 3. One-shot entrances on load: the hero portrait opens up and the name on
+ *    Home rises word by word.
+ *
+ * Everything only ever animates opacity, transform and clip-path. All of it
+ * is gated on data-motion="on" (set in BaseLayout only with JavaScript and
+ * motion allowed) or prefers-reduced-motion: no-preference, so with reduced
+ * motion or without JavaScript every word is simply there.
+ */
+
+:root {
+  /* A softer, longer settle than the UI ease: reveals glide in and land
+     without a visible stop. */
+  --ease-glide: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-reveal: 900ms;
+  --rise-reveal: 28px;
+}
+
+/* ----- 1. Scroll-linked cards ------------------------------------------------ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-card] {
+      /* Two animations on one view timeline: in while it enters from the
+         bottom, out while the second half of it leaves at the top. */
+      animation:
+        card-in linear both,
+        card-out linear both;
+      animation-timeline: view(), view();
+      animation-range:
+        entry 0% cover 28%,
+        exit 45% exit 100%;
+      transform-origin: 50% 0%;
+    }
+  }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0.35;
+    transform: translate3d(0, 64px, 0) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes card-out {
+  from {
+    transform: none;
+  }
+  to {
+    opacity: 0.55;
+    transform: scale(0.95);
+  }
+}
+
+/* ----- 2. Reveals ------------------------------------------------------------ */
+:root[data-motion='on'] [data-auto]:not(.is-in) {
+  opacity: 0;
+  transform: translate3d(0, var(--rise-reveal), 0);
+}
+
+:root[data-motion='on'] [data-auto] {
+  transition:
+    opacity var(--duration-slow) var(--ease-glide),
+    transform var(--duration-reveal) var(--ease-glide);
+  transition-delay: var(--d, 0ms);
+}
+
+/* Headings split into words (motion.ts): each word rises out of a mask
+   instead of the whole heading fading, so a title writes itself in. The
+   heading itself stays put; only the words move. */
+:root[data-motion='on'] [data-auto][data-split] {
+  opacity: 1;
+  transform: none;
+}
+
+.w {
+  display: inline-block;
+  /* A little room below the baseline so descenders are not clipped by the
+     mask, taken back with the negative margin so line height is unchanged. */
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+  overflow: clip;
+  vertical-align: top;
+}
+
+.w > span {
+  display: inline-block;
+}
+
+:root[data-motion='on'] [data-split]:not(.is-in) .w > span {
+  transform: translate3d(0, 105%, 0);
+}
+
+:root[data-motion='on'] [data-split] .w > span {
+  transition: transform var(--duration-reveal) var(--ease-glide);
+  transition-delay: calc(var(--d, 0ms) + var(--wi, 0) * 45ms);
+}
+
+/* Pictures inside a revealing block open from a cropped, zoomed frame:
+   the reveal reads as the photo being developed, not slid in. */
+:root[data-motion='on'] :is([data-auto], [data-reveal], [data-reveal-item]) img {
+  transition:
+    clip-path 1100ms var(--ease-glide),
+    transform 1400ms var(--ease-glide);
+  transition-delay: var(--d, calc(var(--i, 0) * var(--stagger)));
+}
+
+:root[data-motion='on'] :is([data-auto], [data-reveal]):not(.is-in) img,
+:root[data-motion='on'] [data-reveal-group]:not(.is-in) [data-reveal-item] img {
+  clip-path: inset(8% 6% round var(--radius-lg));
+  transform: scale(1.08);
+}
+
+/* ----- 3. Entrances on load ------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* The hero portrait (Home and About) opens from a smaller rounded window
+     while the photo settles from a slight zoom. It starts part-visible, so
+     it still counts as painted for Largest Contentful Paint. */
+  .portrait--hero picture {
+    animation: portrait-open 1300ms var(--ease-glide) 120ms both;
+  }
+
+  .portrait--hero img {
+    animation: portrait-settle 1600ms var(--ease-glide) 120ms both;
+  }
+
+  /* The name on Home, word by word (the spans are in index.astro). */
+  .rise-words .w > span {
+    animation: word-rise 1000ms var(--ease-glide) both;
+    animation-delay: calc(120ms + var(--wi, 0) * 90ms);
+  }
+}
+
+@keyframes portrait-open {
+  from {
+    clip-path: inset(14% 10% 14% 10% round var(--radius-xl));
+  }
+  to {
+    clip-path: inset(0 round var(--radius-xl));
+  }
+}
+
+@keyframes portrait-settle {
+  from {
+    transform: translate3d(0, var(--parallax, 0px), 0) scale(1.18);
+  }
+}
+
+@keyframes word-rise {
+  from {
+    transform: translate3d(0, 105%, 0);
+  }
+}
+
+/* ----- Cards ---------------------------------------------------------------
+ * The shared card surface for lists that used to be hairline rows: a raised
+ * tone, a hairline edge and a large radius, lifting a little under the
+ * pointer and giving under the finger.
+ */
+.card {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-bg-2);
+  transition:
+    border-color var(--duration-base) var(--ease-out),
+    background-color var(--duration-base) var(--ease-out),
+    translate var(--duration-base) var(--ease-out),
+    scale var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  a.card:hover,
+  .card:has(a:hover) {
+    border-color: var(--color-line-strong);
+    translate: 0 -3px;
+  }
+}
+
+a.card:active {
+  scale: 0.985;
+}
