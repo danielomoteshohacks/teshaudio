@@ -14,6 +14,8 @@ import '@fontsource-variable/inter/opsz.css';
 // Order matters: tokens define the custom properties global.css consumes.
 import '../styles/tokens.css';
 import '../styles/global.css';
+// The scroll and card layer: reveals, scroll-linked cards, entrances.
+import '../styles/motion.css';
 // Preloading the Latin Inter file lets the browser fetch it in parallel with
 // the CSS instead of discovering it afterwards, so headlines render sooner.
 import interLatin from '@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2?url';
@@ -160,10 +162,22 @@ const ogImage = new URL(`/og/${ogKey}.png`, Astro.site);
     <meta property="og:title" content={title ?? site.title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="en_NG" />
+    {/* LinkedIn reads og:image (and its secure_url) and needs an absolute
+        https address; the width, height and type let it lay the card out
+        before the image downloads. */}
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:secure_url" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${site.fullName} (${site.name}), portrait in a white shirt and tie`} />
+    <meta name="author" content={site.fullName} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title ?? site.title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={`${site.fullName} (${site.name}), portrait in a white shirt and tie`} />
 
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <slot name="head" />

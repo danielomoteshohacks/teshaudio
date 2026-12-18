@@ -51,7 +51,7 @@ const lab = site.socials.find((s) => s.label === 'Tesh Labs');
     <ul class="skills">
       {
         about.skills.map((skill) => (
-          <li class="skills__item">
+          <li class="skills__item card" data-card>
             <h3 class="skills__title">{skill.title}</h3>
             <p class="skills__note">{skill.note}</p>
           </li>
@@ -242,10 +242,10 @@ const lab = site.socials.find((s) => s.label === 'Tesh Labs');
     }
   }
 
-  /* ----- What I do: two columns of title and note ----- */
+  /* ----- What I do: a grid of cards, two columns from 640px ----- */
   .skills {
     display: grid;
-    gap: 0 var(--space-10);
+    gap: var(--space-4);
     padding: 0;
     list-style: none;
   }
@@ -256,11 +256,13 @@ const lab = site.socials.find((s) => s.label === 'Tesh Labs');
     }
   }
 
+  /* Each skill is a small card (the shared .card surface in motion.css). */
   .skills__item {
     display: grid;
-    gap: var(--space-1);
-    padding-block: var(--space-5);
-    border-bottom: 1px solid var(--color-line);
+    align-content: start;
+    gap: var(--space-2);
+    padding: var(--space-6);
+    border-radius: var(--radius-lg);
   }
 
   .skills__title {

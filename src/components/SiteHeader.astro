@@ -75,16 +75,25 @@ const lab = site.socials.find((s) => s.label === 'Tesh Labs');
 </header>
 
 <style>
+  /* A floating capsule rather than a full-width bar: the page runs behind
+     it edge to edge, and it reads as a control sitting on the page. The
+     header itself is a transparent strip of the usual height (the reading
+     progress bar and anchor offsets depend on it); the capsule is the
+     inner box. It slides up out of the way while you scroll down and comes
+     back as soon as you scroll up (motion.ts sets data-hidden). */
   .header {
     position: sticky;
     top: 0;
     z-index: 50;
-    /* Mostly opaque, so text never shows through, with a light blur for the
-       little that does: it reads as a layer, not a slab. */
-    background-color: color-mix(in oklab, var(--color-bg) 88%, transparent);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-bottom: 1px solid var(--color-line);
+    display: flex;
+    align-items: center;
+    height: var(--header-height);
+    pointer-events: none;
+    transition: translate var(--duration-slow) var(--ease-out);
+  }
+
+  .header[data-hidden] {
+    translate: 0 -110%;
   }
 
   .header__inner {
@@ -92,7 +101,21 @@ const lab = site.socials.find((s) => s.label === 'Tesh Labs');
     align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
-    height: var(--header-height);
+    height: calc(var(--header-height) - var(--space-3));
+    /* The capsule is a touch narrower than the gutters on phones so its
+       edge never meets the screen edge. */
+    width: min(100% - 2 * var(--gutter) + var(--space-4), var(--width-wide) + var(--space-8));
+    margin-top: var(--space-2);
+    padding-inline: var(--space-5) var(--space-3);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-pill);
+    /* Mostly opaque, so text never shows through, with a blur for the
+       little that does: it reads as glass, not a slab. */
+    background-color: color-mix(in oklab, var(--color-bg) 78%, transparent);
+    backdrop-filter: blur(18px) saturate(1.2);
+    -webkit-backdrop-filter: blur(18px) saturate(1.2);
+    box-shadow: 0 8px 28px -18px rgb(0 0 0 / 0.35);
+    pointer-events: auto;
   }
 
   .header__name {
@@ -133,6 +156,33 @@ const lab = site.socials.find((s) => s.label === 'Tesh Labs');
   .header__nav a:hover,
   .header__nav a[aria-current] {
     color: var(--color-text);
+  }
+
+  /* The current section sits in a small pill inside the capsule. */
+  .header__nav ul a {
+    min-height: 34px;
+    border-radius: var(--radius-pill);
+    transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+  }
+
+  .header__nav ul a[aria-current] {
+    background-color: color-mix(in oklab, var(--color-text) 8%, transparent);
+  }
+
+  /* Small phones: the capsule's own padding comes out of the links' room,
+     so everything tightens a little to keep the four links on one line. */
+  @media (max-width: 25rem) {
+    .header__inner {
+      padding-inline: var(--space-4) var(--space-2);
+    }
+
+    .header__nav ul {
+      gap: 0;
+    }
+
+    .header__nav a {
+      padding-inline: 0.4rem;
+    }
   }
 
   /* The lab link is the one outlined item in the header, so it reads as a

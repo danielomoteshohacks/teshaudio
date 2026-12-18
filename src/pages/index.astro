@@ -65,7 +65,15 @@ const spiritual = getBelief('spiritual');
     <Lights variant="hero" />
     <div class="hero__text">
       <p class="hero__kicker enter">{site.name} · {site.city}</p>
-      <h1 id="hero-title" class="hero__name enter" style="--order: 1">{site.fullName}</h1>
+      {/* The name rises word by word on load (motion.css). The words are
+          spans for the animation; the heading is read as one label. */}
+      <h1 id="hero-title" class="hero__name rise-words" aria-label={site.fullName}>
+        {site.fullName.split(' ').map((word, i) => (
+          <>
+            <span class="w" aria-hidden="true" style={`--wi: ${i}`}><span>{word}</span></span>{' '}
+          </>
+        ))}
+      </h1>
       <p class="hero__intro enter" style="--order: 3">{site.intro}</p>
       <div class="hero__actions enter" style="--order: 3">
         {story && <Button size="lg" href={`/writing/${story.id}/`}>{copy.home.storyCta}</Button>}
@@ -85,7 +93,7 @@ const spiritual = getBelief('spiritual');
   {
     story && (
       <section class="story wrap" aria-labelledby="story-title" data-reveal>
-        <a class="story__panel" href={`/writing/${story.id}/`}>
+        <a class="story__panel" href={`/writing/${story.id}/`} data-card>
           <div class="story__art">
             {storyArt[story.id] === 'cochlea' ? <CochleaMap artwork /> : storyArt[story.id] === 'svs' ? <StereoVsSpatial bare id="home-svs" /> : null}
           </div>
@@ -135,7 +143,7 @@ const spiritual = getBelief('spiritual');
   </div>
 
   <!-- What I believe -->
-  <section class="belief band-last" aria-labelledby="belief-title">
+  <section class="belief" aria-labelledby="belief-title" data-card>
     <div class="wrap" data-reveal>
       <h2 id="belief-title" class="visually-hidden">What I believe</h2>
       <p class="belief__line voice">{spiritual.headline}</p>
@@ -355,14 +363,15 @@ const spiritual = getBelief('spiritual');
     transition:
       background-color var(--duration-base) var(--ease-out),
       border-color var(--duration-base) var(--ease-out),
-      transform var(--duration-base) var(--ease-out);
+      translate var(--duration-base) var(--ease-out),
+      scale var(--duration-fast) var(--ease-out);
     -webkit-tap-highlight-color: transparent;
   }
 
   @media (hover: hover) {
     .story__panel:hover {
       border-color: var(--color-line-strong);
-      transform: translateY(-2px);
+      translate: 0 -3px;
     }
 
     .story__panel:hover .slide-link {
@@ -372,7 +381,7 @@ const spiritual = getBelief('spiritual');
 
   .story__panel:active {
     border-color: var(--color-line-strong);
-    transform: scale(0.995);
+    scale: 0.99;
   }
 
   .story__panel:active .slide-link {
@@ -513,10 +522,15 @@ const spiritual = getBelief('spiritual');
    * band is one tonal step deeper than the page and wrapped in generous
    * space, so the page slows right down here. No motion.
    */
+  /* A card like the others rather than a full-bleed band: inset from the
+     screen edges with a large radius, so the page ends on one last card
+     sliding up rather than a stripe. */
   .belief {
-    margin-top: var(--section-gap);
-    padding-block: clamp(var(--space-24), 16vw, 13rem);
-    border-block: 1px solid var(--color-line);
+    width: min(100% - 2 * var(--gutter), var(--width-wide));
+    margin: var(--section-gap) auto 0;
+    padding-block: clamp(var(--space-20), 14vw, 12rem);
+    border: 1px solid var(--color-line);
+    border-radius: calc(var(--radius-xl) + var(--space-2));
     background-color: var(--color-bg-2);
     text-align: center;
   }

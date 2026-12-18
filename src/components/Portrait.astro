@@ -4,8 +4,8 @@
  *
  * Tesh's portrait as AVIF and WebP at several widths, in a rounded frame.
  * Every width is prepared ahead of time by scripts/prepare-portrait.mjs
- * (src/assets/portrait/<crop>-<width>.jpg): the striped shirt aliases into
- * moire if a width is resampled carelessly, so each one is resampled once,
+ * (src/assets/portrait/<crop>-<width>.jpg): the dotted tie and the textured
+ * wall alias into moire if a width is resampled carelessly, so each one is resampled once,
  * checked by eye, and the build only re-encodes it at its own width.
  *
  * size:
@@ -42,7 +42,7 @@ const masters = Object.entries(files)
   .filter((image) => !small || image.width <= 192)
   .sort((a, b) => a.width - b.width);
 
-// AVIF holds the stripes well at a lower setting than WebP needs.
+// AVIF holds the fine patterns well at a lower setting than WebP needs.
 const quality = (format: 'avif' | 'webp') => (small ? 70 : format === 'avif' ? 58 : 76);
 // Each master is encoded at its own width: no second resample.
 const encode = (format: 'avif' | 'webp') =>
@@ -67,7 +67,7 @@ const sizesAttr = sizes ?? (small ? '48px' : '(min-width: 64rem) 30rem, 100vw');
       src={fallback.src}
       width={largest.width}
       height={largest.height}
-      alt={small ? '' : `Portrait of ${site.fullName} (${site.name}) in a striped shirt`}
+      alt={small ? '' : `Portrait of ${site.fullName} (${site.name}) in a white shirt and tie`}
       loading={priority ? 'eager' : 'lazy'}
       fetchpriority={priority ? 'high' : 'auto'}
       decoding={priority ? 'sync' : 'async'}

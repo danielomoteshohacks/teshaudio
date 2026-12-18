@@ -9,17 +9,18 @@
  * Usage: node scripts/prepare-portrait.mjs
  *
  * Why every size is made here instead of letting the image pipeline resize
- * one master: the shirt has fine stripes. Downscaled naively, stripes that
- * fall close to the pixel grid alias into moire (wavy shimmering bands). So
- * each width is resampled once, from the full-resolution crop, with Lanczos
- * (sharp's highest-quality kernel), and the widths that showed moire when
- * checked by eye get a very slight blur first (see `preBlur`). The build
- * then only re-encodes each file to AVIF and WebP at its own width, so no
- * second resample can bring the moire back.
+ * one master: the tie has a fine dot pattern and the wall a fine texture.
+ * Downscaled naively, a pattern close to the pixel grid aliases into moire
+ * (wavy shimmering bands). So each width is resampled once, from the
+ * full-resolution crop, with Lanczos (sharp's highest-quality kernel), and
+ * the smallest widths get a very slight blur first (see `preBlur`). The
+ * build then only re-encodes each file to AVIF and WebP at its own width,
+ * so no second resample can bring the moire back.
  *
- * The crops: the photo has a lot of empty wall above the head. The hero
- * frame puts the face in the upper third with a little air above the hair
- * and the shoulders filling the bottom edge. The avatar is a tight
+ * The crops: the photo is a tall 9:16 frame with a lot of textured wall
+ * above the head. The hero frame (4:5) puts the eyes a little above the
+ * middle, with some air above the hair, and ends at the chest so the white
+ * collar and the knot of the tie are in frame. The avatar is a tight
  * head-and-shoulders square centred on the face, for round bylines.
  * Coordinates are fractions of the upright photo, so a larger copy of the
  * same photo still crops the same way.
@@ -38,14 +39,16 @@ const input = join(root, 'src', 'assets', 'source', 'portrait-original.jpg');
 const outDir = join(root, 'src', 'assets', 'portrait');
 
 // Measured on the upright photo, as fractions of its width and height.
-const face = { x: 0.51, hairTop: 0.4, chin: 0.78 };
+const face = { x: 0.515, hairTop: 0.35, chin: 0.725 };
 
 const crops = {
-  // 4:5, bottom-aligned (the shoulders run off the bottom of the photo).
-  // Height 0.665 of the photo leaves about 10% of the frame above the hair.
-  hero: { aspect: 4 / 5, height: 0.665, centreY: null },
+  // 4:5. Height 0.70 of the photo is about the widest 4:5 frame the
+  // photo's width allows, so the shoulders get as much room as they can;
+  // centred at 0.645 it runs from 0.295 (about 8% of the frame above the
+  // hair) to 0.995 (the knot of the tie and the top of the chest).
+  hero: { aspect: 4 / 5, height: 0.7, centreY: 0.645 },
   // Square, a little below the face centre so the collar is in frame.
-  avatar: { aspect: 1, height: 0.48, centreY: 0.6 },
+  avatar: { aspect: 1, height: 0.44, centreY: 0.56 },
 };
 
 // The widths each use is served at (Portrait.astro reads the same list from
@@ -53,14 +56,14 @@ const crops = {
 // crop before resampling, only where the stripes aliased without it.
 const sizes = {
   hero: [
-    { width: 480, preBlur: 3 },
+    { width: 480, preBlur: 1.2 },
     { width: 720, preBlur: 0 },
     { width: 960, preBlur: 0 },
     { width: 1280, preBlur: 0 },
     { width: 1600, preBlur: 0 },
   ],
   avatar: [
-    { width: 96, preBlur: 0 },
+    { width: 96, preBlur: 1.5 },
     { width: 192, preBlur: 0 },
     { width: 440, preBlur: 0 },
   ],
