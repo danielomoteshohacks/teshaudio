@@ -37,7 +37,8 @@ export const site = {
   socials: [
     { label: 'GitHub', handle: 'danielomoteshohacks', url: 'https://github.com/danielomoteshohacks' },
     // The lab's own site. Listed with the socials so it shows in the footer.
-    { label: 'Tesh Labs', handle: 'teshlabs', url: 'https://teshlabs.danielomotesho-work.workers.dev' },
+    // The lab's current address (moved from the old danielomotesho-work address).
+    { label: 'Tesh Labs', handle: 'teshlabs', url: 'https://www.teshlabs.workers.dev' },
   ] as Social[],
 } as const;
 

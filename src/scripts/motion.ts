@@ -118,16 +118,18 @@ function setUpReveals() {
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
-        // About 15% in view, or a good slice of the screen for an element
-        // too tall to ever be 15% visible (a long list on a phone).
-        const enough = entry.intersectionRatio >= 0.15 || entry.intersectionRect.height >= innerHeight * 0.25;
+        // About 8% in view, or a slice of the screen for an element too
+        // tall to ever be 8% visible (a long list on a phone). Early enough
+        // that a section is already arriving as it comes up, never leaving
+        // an empty gap at the bottom of the screen.
+        const enough = entry.intersectionRatio >= 0.08 || entry.intersectionRect.height >= innerHeight * 0.12;
         if (!entry.isIntersecting || !enough) continue;
         entry.target.classList.add('is-in');
         // Once only: never animate out or replay.
         observer.unobserve(entry.target);
       }
     },
-    { threshold: [0, 0.15, 0.3] },
+    { threshold: [0, 0.04, 0.08, 0.15] },
   );
   targets.forEach((target) => observer.observe(target));
   teardown.push(() => observer.disconnect());
