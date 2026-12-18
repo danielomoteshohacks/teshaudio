@@ -1,12 +1,18 @@
 /**
- * Build-time Open Graph images (1200 x 630): what WhatsApp, LinkedIn and X
- * show when a link is shared. Same visual language as the site: a deep
- * blue-black ground, large tight type, one cobalt hairline waveform, the
- * amber used once. No gradients or effects.
+ * Build-time Open Graph images (1200 x 630): what LinkedIn, WhatsApp and X
+ * show when a link is shared. Same visual language as the site in dark
+ * mode: warm near-black paper, ivory type with the title in the serif
+ * (Newsreader), one terracotta hairline waveform, ochre used once. No blue.
+ *
+ * Every page card carries the portrait as a full-height panel on the right,
+ * so a link pasted anywhere (LinkedIn Featured above all) shows Tesh's face
+ * at a glance. Article cards keep the round byline portrait instead, because
+ * the article's title is the point there.
  *
  * Satori lays out the card and turns text into vector paths, then sharp
  * rasterises it. Satori reads WOFF but not WOFF2, which is why the static
- * @fontsource/inter package is a dev dependency alongside the variable one.
+ * @fontsource/inter and @fontsource/newsreader packages are dev
+ * dependencies alongside the variable ones the pages use.
  */
 import satori from 'satori';
 import sharp from 'sharp';
@@ -16,14 +22,15 @@ import { join } from 'node:path';
 import { site } from './site';
 
 const require = createRequire(import.meta.url);
-const font = (weight: number) =>
-  readFile(require.resolve(`@fontsource/inter/files/inter-latin-${weight}-normal.woff`));
+const font = (family: 'inter' | 'newsreader', weight: number) =>
+  readFile(require.resolve(`@fontsource/${family}/files/${family}-latin-${weight}-normal.woff`));
 
 let fonts: Awaited<ReturnType<typeof loadFonts>> | undefined;
 async function loadFonts() {
   return [
-    { name: 'Inter', data: await font(500), weight: 500 as const, style: 'normal' as const },
-    { name: 'Inter', data: await font(600), weight: 600 as const, style: 'normal' as const },
+    { name: 'Inter', data: await font('inter', 500), weight: 500 as const, style: 'normal' as const },
+    { name: 'Inter', data: await font('inter', 600), weight: 600 as const, style: 'normal' as const },
+    { name: 'Newsreader', data: await font('newsreader', 400), weight: 400 as const, style: 'normal' as const },
   ];
 }
 
@@ -36,13 +43,13 @@ const h = (type: string, style: Record<string, unknown>, children?: unknown): No
 // Token values repeated here because Satori cannot read CSS custom properties
 // (dark mode values from tokens.css).
 const color = {
-  bg: '#0a0c12',
-  text: '#eceef3',
-  text2: '#9aa1b2',
-  text3: '#8b92a3',
-  line: '#2a2e38',
-  accent: '#5b8cff',
-  warm: '#f2b45a',
+  bg: '#12100e',
+  text: '#ece5d9',
+  text2: '#b2a796',
+  text3: '#9b907f',
+  line: '#2c2723',
+  accent: '#df8f6b',
+  warm: '#d9b16e',
 };
 
 /** The signature waveform as an SVG data URL (Satori renders it as an image). */
@@ -65,14 +72,19 @@ let portrait: string | undefined;
 // compiled chunk. The files are the prepared portrait crops (see
 // scripts/prepare-portrait.mjs), inlined because Satori cannot fetch files.
 const portraitFile = (name: string) => join(process.cwd(), 'src', 'assets', 'portrait', name);
+// The panel is the full card height at 4:5, so it is exactly the hero crop.
+const PANEL = { width: 504, height: 630 };
 async function loadAvatar() {
   const buffer = await sharp(portraitFile('avatar-192.jpg')).resize(104, 104).jpeg({ quality: 88 }).toBuffer();
   return `data:image/jpeg;base64,${buffer.toString('base64')}`;
 }
 async function loadPortrait() {
-  // The 480px hero crop is already resampled for the stripes; shown at
-  // 400 x 500 on the card, the small step down does not alias.
-  const buffer = await sharp(portraitFile('hero-480.jpg')).resize(400, 500).jpeg({ quality: 88 }).toBuffer();
+  // From the 720px hero crop: one clean Lanczos step down to the panel's
+  // own size, so Satori never has to scale the photo.
+  const buffer = await sharp(portraitFile('hero-720.jpg'))
+    .resize(PANEL.width, PANEL.height, { kernel: 'lanczos3' })
+    .jpeg({ quality: 90 })
+    .toBuffer();
   return `data:image/jpeg;base64,${buffer.toString('base64')}`;
 }
 
@@ -116,35 +128,55 @@ const footer = (left: Node, width = 1040) =>
   ]);
 
 /**
- * A page card: a kicker and a large title. With `portrait` (Home, About),
- * the portrait stands on the right in a rounded frame, lit from behind like
- * the hero on the site.
+ * A page card: a kicker, a large serif title, the role line and the
+ * address, with the portrait as a full-height panel on the right. The
+ * panel's left edge carries a soft shade into the paper so the photo sits
+ * in the card rather than beside it.
  */
-export async function renderOgImage({ eyebrow, title, portrait: withPortrait = false }: { eyebrow: string; title: string; portrait?: boolean }) {
-  const size = title.length > 40 ? (withPortrait ? 64 : 76) : withPortrait ? 84 : 96;
-  const card = frame([
-    kicker(eyebrow),
-    h('div', { display: 'flex', fontSize: `${size}px`, fontWeight: 600, lineHeight: 1, letterSpacing: '-0.045em', maxWidth: withPortrait ? '600px' : '1000px' }, title),
-    footer(h('div', { display: 'flex', fontSize: '26px', fontWeight: 600 }, site.fullName), withPortrait ? 620 : 1040),
-  ]);
-  if (!withPortrait) return toPng(card);
+export async function renderOgImage({ eyebrow, title, subtitle }: { eyebrow: string; title: string; subtitle?: string }) {
   portrait ??= await loadPortrait();
+  const textWidth = 1200 - PANEL.width - 80 - 56;
+  const size = title.length > 34 ? 60 : title.length > 18 ? 72 : 84;
   return toPng(
-    h('div', { width: '100%', height: '100%', display: 'flex', position: 'relative', backgroundColor: color.bg }, [
-      card,
-      h('div', {
-        position: 'absolute',
-        top: '40px',
-        right: '40px',
-        width: '440px',
-        height: '550px',
-        display: 'flex',
-        borderRadius: '28px',
-        border: `1px solid ${color.line}`,
-        overflow: 'hidden',
-        backgroundImage: `url(${portrait})`,
-        backgroundSize: '440px 550px',
-      }),
+    h('div', { width: '100%', height: '100%', display: 'flex', backgroundColor: color.bg, fontFamily: 'Inter', color: color.text }, [
+      h(
+        'div',
+        {
+          width: `${1200 - PANEL.width}px`,
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          padding: '64px 56px 56px 80px',
+          boxSizing: 'border-box',
+        },
+        [
+          kicker(eyebrow),
+          h('div', { display: 'flex', flexDirection: 'column', gap: '22px', width: `${textWidth}px` }, [
+            h(
+              'div',
+              { display: 'flex', fontFamily: 'Newsreader', fontSize: `${size}px`, fontWeight: 400, lineHeight: 1.02, letterSpacing: '-0.02em' },
+              title,
+            ),
+            subtitle
+              ? h('div', { display: 'flex', fontSize: '27px', fontWeight: 500, lineHeight: 1.3, color: color.text2 }, subtitle)
+              : h('div', { display: 'flex' }),
+          ]),
+          footer(h('div', { display: 'flex', fontSize: '24px', fontWeight: 600 }, site.fullName), textWidth),
+        ],
+      ),
+      h('div', { width: `${PANEL.width}px`, height: '100%', display: 'flex', position: 'relative' }, [
+        { type: 'img', props: { src: portrait, width: PANEL.width, height: PANEL.height } },
+        h('div', {
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          width: '120px',
+          height: '100%',
+          display: 'flex',
+          backgroundImage: `linear-gradient(90deg, ${color.bg}, rgba(18, 16, 14, 0))`,
+        }),
+      ]),
     ]),
   );
 }
@@ -167,7 +199,7 @@ export async function renderArticleOgImage({
     frame([
       kicker(eyebrow),
       h('div', { display: 'flex', flexDirection: 'column', gap: '22px' }, [
-        h('div', { display: 'flex', fontSize: `${size}px`, fontWeight: 600, lineHeight: 1.04, letterSpacing: '-0.04em', maxWidth: '1020px' }, title),
+        h('div', { display: 'flex', fontFamily: 'Newsreader', fontSize: `${size + 6}px`, fontWeight: 400, lineHeight: 1.04, letterSpacing: '-0.02em', maxWidth: '1020px' }, title),
         h('div', { display: 'flex', fontSize: '30px', fontWeight: 500, lineHeight: 1.3, color: color.text2, maxWidth: '940px' }, subtitle),
       ]),
       footer(
