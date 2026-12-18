@@ -54,7 +54,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 
 // "/projects/acoustimorph/" -> "projects/acoustimorph"; "/" -> "home".
 const ogKey = Astro.props.ogKey ?? (Astro.url.pathname.replace(/^\/|\/$/g, '') || 'home');
-const ogImage = new URL(`/og/${ogKey}.png`, Astro.site);
+// LinkedIn and other link previews cache images by their exact URL, so a new
+// picture at the same address keeps showing the old one. Bump this whenever the
+// share cards change, so every page points at a fresh image URL.
+const ogVersion = '2';
+const ogImage = new URL(`/og/${ogKey}.png?v=${ogVersion}`, Astro.site);
 ---
 
 <!doctype html>
