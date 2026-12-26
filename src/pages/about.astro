@@ -12,6 +12,7 @@
  * ends with the short "Work with me" invitation.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
 import Portrait from '../components/Portrait.astro';
 import Waveform from '../components/Waveform.astro';
 import DecibelArt from '../components/art/DecibelArt.astro';
@@ -36,6 +37,9 @@ const lab = site.socials.find((s) => s.label === 'Tesh Labs');
       <h1 id="about-title" class="intro__title enter" style="--order: 1">{site.fullName}, known as {site.name}</h1>
       <div class="intro__bio enter" style="--order: 2">
         {about.bio.map((paragraph) => <p>{paragraph}</p>)}
+        <p class="intro__lab">
+          <a class="slide-link" href="#cv">{about.cv.label} &darr;</a>
+        </p>
         {/* The bio ends on Tesh Labs, so the link to it sits right there. */}
         {lab && (
           <p class="intro__lab">
@@ -90,6 +94,18 @@ const lab = site.socials.find((s) => s.label === 'Tesh Labs');
   <section class="block wrap" aria-labelledby="education-title" data-reveal>
     <h2 id="education-title" class="block__title">{copy.about.educationTitle}</h2>
     <p class="education">{about.education}</p>
+  </section>
+
+  {/* Its own anchor, so a form or email can link straight to the download. */}
+  <section id="cv" class="block wrap" aria-labelledby="cv-title" data-reveal>
+    <h2 id="cv-title" class="block__title">{about.cv.title}</h2>
+    <div class="cv">
+      <p class="cv__note">{about.cv.note}</p>
+      <div class="cv__action">
+        <Button href={about.cv.href} download={about.cv.filename} size="lg">{about.cv.label}</Button>
+        <span class="cv__meta">{about.cv.meta}</span>
+      </div>
+    </div>
   </section>
 
   <div class="invite wrap">
@@ -424,6 +440,31 @@ const lab = site.socials.find((s) => s.label === 'Tesh Labs');
   /* ----- Education ----- */
   .education {
     font-size: var(--step-1);
+  }
+
+  /* ----- CV: the note, then the one action on its own line ----- */
+  .cv {
+    display: grid;
+    gap: var(--space-6);
+    justify-items: start;
+  }
+
+  .cv__note {
+    max-width: 34em;
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+  }
+
+  .cv__action {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .cv__meta {
+    font-size: var(--step--1);
+    color: var(--color-text-2);
   }
 
   .invite {
