@@ -16,6 +16,16 @@ export const about = {
 
   education: 'Electrical/Electronic Engineering student, University of Lagos.',
 
+  // The CV download. The file lives in public/; replace it there to update.
+  cv: {
+    title: 'CV',
+    note: 'My work in audio software and music production, on one page.',
+    label: 'Download CV',
+    meta: 'PDF, one page',
+    href: '/daniel-omotesho-cv.pdf',
+    filename: 'Daniel-Omotesho-CV.pdf',
+  },
+
   // "What I do". Notes reuse Tesh's earlier wording for each area.
   skills: [
     { title: 'Music production', note: 'Full records from first idea to final arrangement, in FL Studio and Cubase.' },
